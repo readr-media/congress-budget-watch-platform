@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useMediaQuery } from "usehooks-ts";
 import { execute } from "~/graphql/execute";
 import { GET_PROPOSAL_BY_ID_QUERY, proposalQueryKeys } from "~/queries";
-import { ERROR_REDIRECT_ROUTE } from "~/constants/endpoints";
+import { ERROR_REDIRECT_ROUTE, GQL_ENDPOINTS } from "~/constants/endpoints";
 import BudgetDetailSkeleton from "~/components/skeleton/budget-detail-skeleton";
 import {
   formatBudgetCategory,
@@ -19,9 +19,10 @@ import {
 } from "./helpers";
 import type { Proposal } from "~/graphql/graphql";
 import BudgetDetailView from "./BudgetDetailView";
+import { GET_PROPOSAL_DISCUSSIONS_QUERY } from "~/queries/discussion.queries";
+import { requestDiscussions } from "./discussion-request";
 
 const BudgetDetail = () => {
-  const ShowLastYearData = false;
   const { id } = useParams();
   const isDesktop = useMediaQuery("(min-width: 768px)");
 
@@ -31,12 +32,42 @@ const BudgetDetail = () => {
     queryFn: () => execute(GET_PROPOSAL_BY_ID_QUERY, { id: id! }),
     enabled: !!id, // Only run query if id exists
   });
+  const discussions = useQuery({
+    queryKey: [...proposalQueryKeys.detail(id!), "discussions"],
+    queryFn: ({ signal }) =>
+      requestDiscussions(
+        GQL_ENDPOINTS,
+        String(GET_PROPOSAL_DISCUSSIONS_QUERY),
+        id!,
+        signal
+      ),
+    enabled: !!id && import.meta.env.VITE_DISCUSSIONS_ENABLED !== "false",
+  });
 
   // Handle loading and error states
   if (isLoading) return <BudgetDetailSkeleton isDesktop={isDesktop} />;
   if (isError || !data?.proposal) return redirect(ERROR_REDIRECT_ROUTE);
 
   const proposal = data.proposal as Proposal;
+  return (
+    <ProposalDetailContent
+      proposal={proposal}
+      discussions={discussions.data?.records}
+    />
+  );
+};
+
+export const ProposalDetailContent = ({
+  proposal,
+  discussions,
+  isPreview = false,
+}: {
+  proposal: Proposal;
+  discussions?: unknown;
+  isPreview?: boolean;
+}) => {
+  const ShowLastYearData = false;
+  const isDesktop = useMediaQuery("(min-width: 768px)");
 
   // Transform data for rendering
   const timelineData = meetingsToTimeline(
@@ -73,7 +104,7 @@ const BudgetDetail = () => {
   const unfreezeStatusValue = proposal.unfreezeStatus?.trim();
   const hasUnfreezeStatus = Boolean(unfreezeStatusValue);
   const unfreezeStatusDisplay = hasUnfreezeStatus
-    ? getUnfreezeStatusDisplay(unfreezeStatusValue) ?? "未知狀態"
+    ? (getUnfreezeStatusDisplay(unfreezeStatusValue) ?? "未知狀態")
     : "";
   const shouldShowUnfreezeSection = hasUnfreezeStatus;
   const unfreezeReportUrl = proposal.unfreezeReport?.trim() || "";
@@ -152,6 +183,8 @@ const BudgetDetail = () => {
       showLastYearSection={showLastYearSection}
       shouldShowBudgetInfo={shouldShowBudgetInfo}
       proposalKey={proposalKey}
+      discussions={discussions}
+      isPreview={isPreview}
     />
   );
 };

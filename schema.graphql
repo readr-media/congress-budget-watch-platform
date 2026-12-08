@@ -279,14 +279,7 @@ input CommitteeWhereUniqueInput {
   id: ID
 }
 
-input CreateInitialUserInput {
-  email: String
-  name: String
-  password: String
-  role: String
-}
-
-scalar DateTime
+scalar DateTime @specifiedBy(url: "https://datatracker.ietf.org/doc/html/rfc3339#section-5.6")
 
 input DateTimeFilter {
   equals: DateTime
@@ -442,7 +435,7 @@ input IntNullableFilter {
 """
 The `JSON` scalar type represents JSON values as specified by [ECMA-404](http://www.ecma-international.org/publications/files/ECMA-ST/ECMA-404.pdf).
 """
-scalar JSON
+scalar JSON @specifiedBy(url: "http://www.ecma-international.org/publications/files/ECMA-ST/ECMA-404.pdf")
 
 type KeystoneAdminMeta {
   list(key: String!): KeystoneAdminUIListMeta
@@ -550,6 +543,8 @@ type Meeting {
   committee(cursor: CommitteeWhereUniqueInput, orderBy: [CommitteeOrderByInput!]! = [], skip: Int! = 0, take: Int, where: CommitteeWhereInput! = {}): [Committee!]
   committeeCount(where: CommitteeWhereInput! = {}): Int
   description: String
+  discussions(cursor: ProposalDiscussionWhereUniqueInput, orderBy: [ProposalDiscussionOrderByInput!]! = [], skip: Int! = 0, take: Int, where: ProposalDiscussionWhereInput! = {}): [ProposalDiscussion!]
+  discussionsCount(where: ProposalDiscussionWhereInput! = {}): Int
   displayName: String
   government(cursor: GovernmentWhereUniqueInput, orderBy: [GovernmentOrderByInput!]! = [], skip: Int! = 0, take: Int, where: GovernmentWhereInput! = {}): [Government!]
   governmentCount(where: GovernmentWhereInput! = {}): Int
@@ -563,6 +558,7 @@ type Meeting {
 input MeetingCreateInput {
   committee: CommitteeRelateToManyForCreateInput
   description: String
+  discussions: ProposalDiscussionRelateToManyForCreateInput
   government: GovernmentRelateToManyForCreateInput
   location: String
   meetingDate: DateTime
@@ -616,6 +612,7 @@ input MeetingUpdateArgs {
 input MeetingUpdateInput {
   committee: CommitteeRelateToManyForUpdateInput
   description: String
+  discussions: ProposalDiscussionRelateToManyForUpdateInput
   government: GovernmentRelateToManyForUpdateInput
   location: String
   meetingDate: DateTime
@@ -629,6 +626,7 @@ input MeetingWhereInput {
   OR: [MeetingWhereInput!]
   committee: CommitteeManyRelationFilter
   description: StringFilter
+  discussions: ProposalDiscussionManyRelationFilter
   government: GovernmentManyRelationFilter
   id: IDFilter
   location: StringNullableFilter
@@ -642,7 +640,6 @@ input MeetingWhereUniqueInput {
 }
 
 type Mutation {
-  authenticateUserWithPassword(email: String!, password: String!): UserAuthenticationWithPasswordResult
   createBudget(data: BudgetCreateInput!): Budget
   createBudgetYear(data: BudgetYearCreateInput!): BudgetYear
   createBudgetYears(data: [BudgetYearCreateInput!]!): [BudgetYear]
@@ -651,7 +648,6 @@ type Mutation {
   createCommittees(data: [CommitteeCreateInput!]!): [Committee]
   createGovernment(data: GovernmentCreateInput!): Government
   createGovernments(data: [GovernmentCreateInput!]!): [Government]
-  createInitialUser(data: CreateInitialUserInput!): UserAuthenticationWithPasswordSuccess!
   createMeeting(data: MeetingCreateInput!): Meeting
   createMeetings(data: [MeetingCreateInput!]!): [Meeting]
   createParties(data: [PartyCreateInput!]!): [Party]
@@ -659,6 +655,8 @@ type Mutation {
   createPeople(data: PeopleCreateInput!): People
   createPeopleList(data: [PeopleCreateInput!]!): [People]
   createProposal(data: ProposalCreateInput!): Proposal
+  createProposalDiscussion(data: ProposalDiscussionCreateInput!): ProposalDiscussion
+  createProposalDiscussions(data: [ProposalDiscussionCreateInput!]!): [ProposalDiscussion]
   createProposals(data: [ProposalCreateInput!]!): [Proposal]
   createRecognitionImage(data: RecognitionImageCreateInput!): RecognitionImage
   createRecognitionImages(data: [RecognitionImageCreateInput!]!): [RecognitionImage]
@@ -683,6 +681,8 @@ type Mutation {
   deletePeople(where: PeopleWhereUniqueInput!): People
   deletePeopleList(where: [PeopleWhereUniqueInput!]!): [People]
   deleteProposal(where: ProposalWhereUniqueInput!): Proposal
+  deleteProposalDiscussion(where: ProposalDiscussionWhereUniqueInput!): ProposalDiscussion
+  deleteProposalDiscussions(where: [ProposalDiscussionWhereUniqueInput!]!): [ProposalDiscussion]
   deleteProposals(where: [ProposalWhereUniqueInput!]!): [Proposal]
   deleteRecognitionImage(where: RecognitionImageWhereUniqueInput!): RecognitionImage
   deleteRecognitionImages(where: [RecognitionImageWhereUniqueInput!]!): [RecognitionImage]
@@ -708,6 +708,8 @@ type Mutation {
   updatePeople(data: PeopleUpdateInput!, where: PeopleWhereUniqueInput!): People
   updatePeopleList(data: [PeopleUpdateArgs!]!): [People]
   updateProposal(data: ProposalUpdateInput!, where: ProposalWhereUniqueInput!): Proposal
+  updateProposalDiscussion(data: ProposalDiscussionUpdateInput!, where: ProposalDiscussionWhereUniqueInput!): ProposalDiscussion
+  updateProposalDiscussions(data: [ProposalDiscussionUpdateArgs!]!): [ProposalDiscussion]
   updateProposals(data: [ProposalUpdateArgs!]!): [Proposal]
   updateRecognitionImage(data: RecognitionImageUpdateInput!, where: RecognitionImageWhereUniqueInput!): RecognitionImage
   updateRecognitionImages(data: [RecognitionImageUpdateArgs!]!): [RecognitionImage]
@@ -804,10 +806,6 @@ input PartyWhereUniqueInput {
   name: String
 }
 
-type PasswordState {
-  isSet: Boolean!
-}
-
 type People {
   committees(cursor: CommitteeWhereUniqueInput, orderBy: [CommitteeOrderByInput!]! = [], skip: Int! = 0, take: Int, where: CommitteeWhereInput! = {}): [Committee!]
   committeesCount(where: CommitteeWhereInput! = {}): Int
@@ -900,6 +898,8 @@ type Proposal {
   coSignersCount(where: PeopleWhereInput! = {}): Int
   cost: Float
   description: String
+  discussions(cursor: ProposalDiscussionWhereUniqueInput, orderBy: [ProposalDiscussionOrderByInput!]! = [], skip: Int! = 0, take: Int, where: ProposalDiscussionWhereInput! = {}): [ProposalDiscussion!]
+  discussionsCount(where: ProposalDiscussionWhereInput! = {}): Int
   freezeAmount: Float
   government: Government
   historicalParentProposals: Proposal
@@ -937,6 +937,7 @@ input ProposalCreateInput {
   coSigners: PeopleRelateToManyForCreateInput
   cost: Float
   description: String
+  discussions: ProposalDiscussionRelateToManyForCreateInput
   freezeAmount: Float
   government: GovernmentRelateToOneForCreateInput
   historicalParentProposals: ProposalRelateToOneForCreateInput
@@ -959,6 +960,118 @@ input ProposalCreateInput {
   unfreezeReport: String
   unfreezeStatus: String
   year: BudgetYearRelateToOneForCreateInput
+}
+
+type ProposalDiscussion {
+  caseNumber: String
+  committee: String
+  evidenceSha256: String
+  excerpt: JSON
+  id: ID!
+  meeting: Meeting
+  mergedIntoCase: String
+  outcome: String
+  outcomeConfirmation: String
+  proposalRefs: JSON
+  proposals(cursor: ProposalWhereUniqueInput, orderBy: [ProposalOrderByInput!]! = [], skip: Int! = 0, take: Int, where: ProposalWhereInput! = {}): [Proposal!]
+  proposalsCount(where: ProposalWhereInput! = {}): Int
+  publishStatus: String
+  reviewItemId: String
+  sourceDocuments: JSON
+  sourceSha256: String
+}
+
+input ProposalDiscussionCreateInput {
+  caseNumber: String
+  committee: String
+  evidenceSha256: String
+  excerpt: JSON
+  meeting: MeetingRelateToOneForCreateInput
+  mergedIntoCase: String
+  outcome: String
+  outcomeConfirmation: String
+  proposalRefs: JSON
+  proposals: ProposalRelateToManyForCreateInput
+  publishStatus: String
+  reviewItemId: String
+  sourceDocuments: JSON
+  sourceSha256: String
+}
+
+input ProposalDiscussionManyRelationFilter {
+  every: ProposalDiscussionWhereInput
+  none: ProposalDiscussionWhereInput
+  some: ProposalDiscussionWhereInput
+}
+
+input ProposalDiscussionOrderByInput {
+  caseNumber: OrderDirection
+  committee: OrderDirection
+  evidenceSha256: OrderDirection
+  id: OrderDirection
+  mergedIntoCase: OrderDirection
+  outcome: OrderDirection
+  outcomeConfirmation: OrderDirection
+  publishStatus: OrderDirection
+  reviewItemId: OrderDirection
+  sourceSha256: OrderDirection
+}
+
+input ProposalDiscussionRelateToManyForCreateInput {
+  connect: [ProposalDiscussionWhereUniqueInput!]
+  create: [ProposalDiscussionCreateInput!]
+}
+
+input ProposalDiscussionRelateToManyForUpdateInput {
+  connect: [ProposalDiscussionWhereUniqueInput!]
+  create: [ProposalDiscussionCreateInput!]
+  disconnect: [ProposalDiscussionWhereUniqueInput!]
+  set: [ProposalDiscussionWhereUniqueInput!]
+}
+
+input ProposalDiscussionUpdateArgs {
+  data: ProposalDiscussionUpdateInput!
+  where: ProposalDiscussionWhereUniqueInput!
+}
+
+input ProposalDiscussionUpdateInput {
+  caseNumber: String
+  committee: String
+  evidenceSha256: String
+  excerpt: JSON
+  meeting: MeetingRelateToOneForUpdateInput
+  mergedIntoCase: String
+  outcome: String
+  outcomeConfirmation: String
+  proposalRefs: JSON
+  proposals: ProposalRelateToManyForUpdateInput
+  publishStatus: String
+  reviewItemId: String
+  sourceDocuments: JSON
+  sourceSha256: String
+}
+
+input ProposalDiscussionWhereInput {
+  AND: [ProposalDiscussionWhereInput!]
+  NOT: [ProposalDiscussionWhereInput!]
+  OR: [ProposalDiscussionWhereInput!]
+  caseNumber: StringFilter
+  committee: StringFilter
+  evidenceSha256: StringFilter
+  id: IDFilter
+  meeting: MeetingWhereInput
+  mergedIntoCase: StringFilter
+  outcome: StringFilter
+  outcomeConfirmation: StringNullableFilter
+  proposals: ProposalManyRelationFilter
+  publishStatus: StringNullableFilter
+  reviewItemId: StringFilter
+  sourceSha256: StringFilter
+}
+
+input ProposalDiscussionWhereUniqueInput {
+  id: ID
+  reviewItemId: String
 }
 
 input ProposalManyRelationFilter {
@@ -1028,6 +1141,7 @@ input ProposalUpdateInput {
   coSigners: PeopleRelateToManyForUpdateInput
   cost: Float
   description: String
+  discussions: ProposalDiscussionRelateToManyForUpdateInput
   freezeAmount: Float
   government: GovernmentRelateToOneForUpdateInput
   historicalParentProposals: ProposalRelateToOneForUpdateInput
@@ -1062,6 +1176,7 @@ input ProposalWhereInput {
   coSigners: PeopleManyRelationFilter
   cost: FloatNullableFilter
   description: StringNullableFilter
+  discussions: ProposalDiscussionManyRelationFilter
   freezeAmount: FloatNullableFilter
   government: GovernmentWhereInput
   historicalParentProposals: ProposalWhereInput
@@ -1115,6 +1230,9 @@ type Query {
   peopleList(cursor: PeopleWhereUniqueInput, orderBy: [PeopleOrderByInput!]! = [], skip: Int! = 0, take: Int, where: PeopleWhereInput! = {}): [People!]
   peopleListCount(where: PeopleWhereInput! = {}): Int
   proposal(where: ProposalWhereUniqueInput!): Proposal
+  proposalDiscussion(where: ProposalDiscussionWhereUniqueInput!): ProposalDiscussion
+  proposalDiscussions(cursor: ProposalDiscussionWhereUniqueInput, orderBy: [ProposalDiscussionOrderByInput!]! = [], skip: Int! = 0, take: Int, where: ProposalDiscussionWhereInput! = {}): [ProposalDiscussion!]
+  proposalDiscussionsCount(where: ProposalDiscussionWhereInput! = {}): Int
   proposals(cursor: ProposalWhereUniqueInput, orderBy: [ProposalOrderByInput!]! = [], skip: Int! = 0, take: Int, where: ProposalWhereInput! = {}): [Proposal!]
   proposalsCount(where: ProposalWhereInput! = {}): Int
   recognitionImage(where: RecognitionImageWhereUniqueInput!): RecognitionImage
@@ -1426,35 +1544,28 @@ input TermWhereUniqueInput {
 
 type User {
   email: String
+  googleSubject: String
   id: ID!
+  isActive: Boolean
   isProtected: Boolean
   name: String
-  password: PasswordState
   role: String
-}
-
-type UserAuthenticationWithPasswordFailure {
-  message: String!
-}
-
-union UserAuthenticationWithPasswordResult = UserAuthenticationWithPasswordFailure | UserAuthenticationWithPasswordSuccess
-
-type UserAuthenticationWithPasswordSuccess {
-  item: User!
-  sessionToken: String!
 }
 
 input UserCreateInput {
   email: String
+  googleSubject: String
+  isActive: Boolean
   isProtected: Boolean
   name: String
-  password: String
   role: String
 }
 
 input UserOrderByInput {
   email: OrderDirection
+  googleSubject: OrderDirection
   id: OrderDirection
+  isActive: OrderDirection
   isProtected: OrderDirection
   name: OrderDirection
   role: OrderDirection
@@ -1478,9 +1589,10 @@ input UserUpdateArgs {
 
 input UserUpdateInput {
   email: String
+  googleSubject: String
+  isActive: Boolean
   isProtected: Boolean
   name: String
-  password: String
   role: String
 }
 
@@ -1489,7 +1601,9 @@ input UserWhereInput {
   NOT: [UserWhereInput!]
   OR: [UserWhereInput!]
   email: StringFilter
+  googleSubject: StringNullableFilter
   id: IDFilter
+  isActive: BooleanFilter
   isProtected: BooleanFilter
   name: StringFilter
   role: StringFilter
@@ -1497,5 +1611,6 @@ input UserWhereInput {
 
 input UserWhereUniqueInput {
   email: String
+  googleSubject: String
   id: ID
 }

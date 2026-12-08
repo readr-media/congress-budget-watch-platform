@@ -12,6 +12,8 @@ import { mapStageLabel } from "~/utils/stage";
 export type TimelineItem = {
   id: number | string;
   date: string;
+  meetingDate?: string | null;
+  location?: string | null;
   title: string;
   description: string;
   historicalProposalId?: string;
@@ -215,6 +217,8 @@ function normalizeMeetingToTimelineItem(
   return {
     id: meetingId,
     date: formatMeetingDate(meetingDate),
+    meetingDate: meeting.meetingDate,
+    location: meeting.location,
     title: getLatestCommitteeNameFromMeeting(
       meeting.committee,
       mapStageLabel(meeting.type, "會議")

@@ -326,13 +326,6 @@ export type CommitteeWhereUniqueInput = {
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
-export type CreateInitialUserInput = {
-  email?: InputMaybe<Scalars['String']['input']>;
-  name?: InputMaybe<Scalars['String']['input']>;
-  password?: InputMaybe<Scalars['String']['input']>;
-  role?: InputMaybe<Scalars['String']['input']>;
-};
-
 export type DateTimeFilter = {
   equals?: InputMaybe<Scalars['DateTime']['input']>;
   gt?: InputMaybe<Scalars['DateTime']['input']>;
@@ -611,6 +604,8 @@ export type Meeting = {
   committee?: Maybe<Array<Committee>>;
   committeeCount?: Maybe<Scalars['Int']['output']>;
   description?: Maybe<Scalars['String']['output']>;
+  discussions?: Maybe<Array<ProposalDiscussion>>;
+  discussionsCount?: Maybe<Scalars['Int']['output']>;
   displayName?: Maybe<Scalars['String']['output']>;
   government?: Maybe<Array<Government>>;
   governmentCount?: Maybe<Scalars['Int']['output']>;
@@ -636,6 +631,20 @@ export type MeetingCommitteeCountArgs = {
 };
 
 
+export type MeetingDiscussionsArgs = {
+  cursor?: InputMaybe<ProposalDiscussionWhereUniqueInput>;
+  orderBy?: Array<ProposalDiscussionOrderByInput>;
+  skip?: Scalars['Int']['input'];
+  take?: InputMaybe<Scalars['Int']['input']>;
+  where?: ProposalDiscussionWhereInput;
+};
+
+
+export type MeetingDiscussionsCountArgs = {
+  where?: ProposalDiscussionWhereInput;
+};
+
+
 export type MeetingGovernmentArgs = {
   cursor?: InputMaybe<GovernmentWhereUniqueInput>;
   orderBy?: Array<GovernmentOrderByInput>;
@@ -652,6 +661,7 @@ export type MeetingGovernmentCountArgs = {
 export type MeetingCreateInput = {
   committee?: InputMaybe<CommitteeRelateToManyForCreateInput>;
   description?: InputMaybe<Scalars['String']['input']>;
+  discussions?: InputMaybe<ProposalDiscussionRelateToManyForCreateInput>;
   government?: InputMaybe<GovernmentRelateToManyForCreateInput>;
   location?: InputMaybe<Scalars['String']['input']>;
   meetingDate?: InputMaybe<Scalars['DateTime']['input']>;
@@ -705,6 +715,7 @@ export type MeetingUpdateArgs = {
 export type MeetingUpdateInput = {
   committee?: InputMaybe<CommitteeRelateToManyForUpdateInput>;
   description?: InputMaybe<Scalars['String']['input']>;
+  discussions?: InputMaybe<ProposalDiscussionRelateToManyForUpdateInput>;
   government?: InputMaybe<GovernmentRelateToManyForUpdateInput>;
   location?: InputMaybe<Scalars['String']['input']>;
   meetingDate?: InputMaybe<Scalars['DateTime']['input']>;
@@ -718,6 +729,7 @@ export type MeetingWhereInput = {
   OR?: InputMaybe<Array<MeetingWhereInput>>;
   committee?: InputMaybe<CommitteeManyRelationFilter>;
   description?: InputMaybe<StringFilter>;
+  discussions?: InputMaybe<ProposalDiscussionManyRelationFilter>;
   government?: InputMaybe<GovernmentManyRelationFilter>;
   id?: InputMaybe<IdFilter>;
   location?: InputMaybe<StringNullableFilter>;
@@ -732,7 +744,6 @@ export type MeetingWhereUniqueInput = {
 
 export type Mutation = {
   __typename?: 'Mutation';
-  authenticateUserWithPassword?: Maybe<UserAuthenticationWithPasswordResult>;
   createBudget?: Maybe<Budget>;
   createBudgetYear?: Maybe<BudgetYear>;
   createBudgetYears?: Maybe<Array<Maybe<BudgetYear>>>;
@@ -741,7 +752,6 @@ export type Mutation = {
   createCommittees?: Maybe<Array<Maybe<Committee>>>;
   createGovernment?: Maybe<Government>;
   createGovernments?: Maybe<Array<Maybe<Government>>>;
-  createInitialUser: UserAuthenticationWithPasswordSuccess;
   createMeeting?: Maybe<Meeting>;
   createMeetings?: Maybe<Array<Maybe<Meeting>>>;
   createParties?: Maybe<Array<Maybe<Party>>>;
@@ -749,6 +759,8 @@ export type Mutation = {
   createPeople?: Maybe<People>;
   createPeopleList?: Maybe<Array<Maybe<People>>>;
   createProposal?: Maybe<Proposal>;
+  createProposalDiscussion?: Maybe<ProposalDiscussion>;
+  createProposalDiscussions?: Maybe<Array<Maybe<ProposalDiscussion>>>;
   createProposals?: Maybe<Array<Maybe<Proposal>>>;
   createRecognitionImage?: Maybe<RecognitionImage>;
   createRecognitionImages?: Maybe<Array<Maybe<RecognitionImage>>>;
@@ -773,6 +785,8 @@ export type Mutation = {
   deletePeople?: Maybe<People>;
   deletePeopleList?: Maybe<Array<Maybe<People>>>;
   deleteProposal?: Maybe<Proposal>;
+  deleteProposalDiscussion?: Maybe<ProposalDiscussion>;
+  deleteProposalDiscussions?: Maybe<Array<Maybe<ProposalDiscussion>>>;
   deleteProposals?: Maybe<Array<Maybe<Proposal>>>;
   deleteRecognitionImage?: Maybe<RecognitionImage>;
   deleteRecognitionImages?: Maybe<Array<Maybe<RecognitionImage>>>;
@@ -798,6 +812,8 @@ export type Mutation = {
   updatePeople?: Maybe<People>;
   updatePeopleList?: Maybe<Array<Maybe<People>>>;
   updateProposal?: Maybe<Proposal>;
+  updateProposalDiscussion?: Maybe<ProposalDiscussion>;
+  updateProposalDiscussions?: Maybe<Array<Maybe<ProposalDiscussion>>>;
   updateProposals?: Maybe<Array<Maybe<Proposal>>>;
   updateRecognitionImage?: Maybe<RecognitionImage>;
   updateRecognitionImages?: Maybe<Array<Maybe<RecognitionImage>>>;
@@ -807,12 +823,6 @@ export type Mutation = {
   updateTerms?: Maybe<Array<Maybe<Term>>>;
   updateUser?: Maybe<User>;
   updateUsers?: Maybe<Array<Maybe<User>>>;
-};
-
-
-export type MutationAuthenticateUserWithPasswordArgs = {
-  email: Scalars['String']['input'];
-  password: Scalars['String']['input'];
 };
 
 
@@ -856,11 +866,6 @@ export type MutationCreateGovernmentsArgs = {
 };
 
 
-export type MutationCreateInitialUserArgs = {
-  data: CreateInitialUserInput;
-};
-
-
 export type MutationCreateMeetingArgs = {
   data: MeetingCreateInput;
 };
@@ -893,6 +898,16 @@ export type MutationCreatePeopleListArgs = {
 
 export type MutationCreateProposalArgs = {
   data: ProposalCreateInput;
+};
+
+
+export type MutationCreateProposalDiscussionArgs = {
+  data: ProposalDiscussionCreateInput;
+};
+
+
+export type MutationCreateProposalDiscussionsArgs = {
+  data: Array<ProposalDiscussionCreateInput>;
 };
 
 
@@ -1013,6 +1028,16 @@ export type MutationDeletePeopleListArgs = {
 
 export type MutationDeleteProposalArgs = {
   where: ProposalWhereUniqueInput;
+};
+
+
+export type MutationDeleteProposalDiscussionArgs = {
+  where: ProposalDiscussionWhereUniqueInput;
+};
+
+
+export type MutationDeleteProposalDiscussionsArgs = {
+  where: Array<ProposalDiscussionWhereUniqueInput>;
 };
 
 
@@ -1141,6 +1166,17 @@ export type MutationUpdatePeopleListArgs = {
 export type MutationUpdateProposalArgs = {
   data: ProposalUpdateInput;
   where: ProposalWhereUniqueInput;
+};
+
+
+export type MutationUpdateProposalDiscussionArgs = {
+  data: ProposalDiscussionUpdateInput;
+  where: ProposalDiscussionWhereUniqueInput;
+};
+
+
+export type MutationUpdateProposalDiscussionsArgs = {
+  data: Array<ProposalDiscussionUpdateArgs>;
 };
 
 
@@ -1278,11 +1314,6 @@ export type PartyWhereUniqueInput = {
   name?: InputMaybe<Scalars['String']['input']>;
 };
 
-export type PasswordState = {
-  __typename?: 'PasswordState';
-  isSet: Scalars['Boolean']['output'];
-};
-
 export type People = {
   __typename?: 'People';
   committees?: Maybe<Array<Committee>>;
@@ -1405,6 +1436,8 @@ export type Proposal = {
   coSignersCount?: Maybe<Scalars['Int']['output']>;
   cost?: Maybe<Scalars['Float']['output']>;
   description?: Maybe<Scalars['String']['output']>;
+  discussions?: Maybe<Array<ProposalDiscussion>>;
+  discussionsCount?: Maybe<Scalars['Int']['output']>;
   freezeAmount?: Maybe<Scalars['Float']['output']>;
   government?: Maybe<Government>;
   historicalParentProposals?: Maybe<Proposal>;
@@ -1447,6 +1480,20 @@ export type ProposalCoSignersArgs = {
 
 export type ProposalCoSignersCountArgs = {
   where?: PeopleWhereInput;
+};
+
+
+export type ProposalDiscussionsArgs = {
+  cursor?: InputMaybe<ProposalDiscussionWhereUniqueInput>;
+  orderBy?: Array<ProposalDiscussionOrderByInput>;
+  skip?: Scalars['Int']['input'];
+  take?: InputMaybe<Scalars['Int']['input']>;
+  where?: ProposalDiscussionWhereInput;
+};
+
+
+export type ProposalDiscussionsCountArgs = {
+  where?: ProposalDiscussionWhereInput;
 };
 
 
@@ -1526,6 +1573,7 @@ export type ProposalCreateInput = {
   coSigners?: InputMaybe<PeopleRelateToManyForCreateInput>;
   cost?: InputMaybe<Scalars['Float']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
+  discussions?: InputMaybe<ProposalDiscussionRelateToManyForCreateInput>;
   freezeAmount?: InputMaybe<Scalars['Float']['input']>;
   government?: InputMaybe<GovernmentRelateToOneForCreateInput>;
   historicalParentProposals?: InputMaybe<ProposalRelateToOneForCreateInput>;
@@ -1548,6 +1596,133 @@ export type ProposalCreateInput = {
   unfreezeReport?: InputMaybe<Scalars['String']['input']>;
   unfreezeStatus?: InputMaybe<Scalars['String']['input']>;
   year?: InputMaybe<BudgetYearRelateToOneForCreateInput>;
+};
+
+export type ProposalDiscussion = {
+  __typename?: 'ProposalDiscussion';
+  caseNumber?: Maybe<Scalars['String']['output']>;
+  committee?: Maybe<Scalars['String']['output']>;
+  evidenceSha256?: Maybe<Scalars['String']['output']>;
+  excerpt?: Maybe<Scalars['JSON']['output']>;
+  id: Scalars['ID']['output'];
+  meeting?: Maybe<Meeting>;
+  mergedIntoCase?: Maybe<Scalars['String']['output']>;
+  outcome?: Maybe<Scalars['String']['output']>;
+  outcomeConfirmation?: Maybe<Scalars['String']['output']>;
+  proposalRefs?: Maybe<Scalars['JSON']['output']>;
+  proposals?: Maybe<Array<Proposal>>;
+  proposalsCount?: Maybe<Scalars['Int']['output']>;
+  publishStatus?: Maybe<Scalars['String']['output']>;
+  reviewItemId?: Maybe<Scalars['String']['output']>;
+  sourceDocuments?: Maybe<Scalars['JSON']['output']>;
+  sourceSha256?: Maybe<Scalars['String']['output']>;
+};
+
+
+export type ProposalDiscussionProposalsArgs = {
+  cursor?: InputMaybe<ProposalWhereUniqueInput>;
+  orderBy?: Array<ProposalOrderByInput>;
+  skip?: Scalars['Int']['input'];
+  take?: InputMaybe<Scalars['Int']['input']>;
+  where?: ProposalWhereInput;
+};
+
+
+export type ProposalDiscussionProposalsCountArgs = {
+  where?: ProposalWhereInput;
+};
+
+export type ProposalDiscussionCreateInput = {
+  caseNumber?: InputMaybe<Scalars['String']['input']>;
+  committee?: InputMaybe<Scalars['String']['input']>;
+  evidenceSha256?: InputMaybe<Scalars['String']['input']>;
+  excerpt?: InputMaybe<Scalars['JSON']['input']>;
+  meeting?: InputMaybe<MeetingRelateToOneForCreateInput>;
+  mergedIntoCase?: InputMaybe<Scalars['String']['input']>;
+  outcome?: InputMaybe<Scalars['String']['input']>;
+  outcomeConfirmation?: InputMaybe<Scalars['String']['input']>;
+  proposalRefs?: InputMaybe<Scalars['JSON']['input']>;
+  proposals?: InputMaybe<ProposalRelateToManyForCreateInput>;
+  publishStatus?: InputMaybe<Scalars['String']['input']>;
+  reviewItemId?: InputMaybe<Scalars['String']['input']>;
+  sourceDocuments?: InputMaybe<Scalars['JSON']['input']>;
+  sourceSha256?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type ProposalDiscussionManyRelationFilter = {
+  every?: InputMaybe<ProposalDiscussionWhereInput>;
+  none?: InputMaybe<ProposalDiscussionWhereInput>;
+  some?: InputMaybe<ProposalDiscussionWhereInput>;
+};
+
+export type ProposalDiscussionOrderByInput = {
+  caseNumber?: InputMaybe<OrderDirection>;
+  committee?: InputMaybe<OrderDirection>;
+  evidenceSha256?: InputMaybe<OrderDirection>;
+  id?: InputMaybe<OrderDirection>;
+  mergedIntoCase?: InputMaybe<OrderDirection>;
+  outcome?: InputMaybe<OrderDirection>;
+  outcomeConfirmation?: InputMaybe<OrderDirection>;
+  publishStatus?: InputMaybe<OrderDirection>;
+  reviewItemId?: InputMaybe<OrderDirection>;
+  sourceSha256?: InputMaybe<OrderDirection>;
+};
+
+export type ProposalDiscussionRelateToManyForCreateInput = {
+  connect?: InputMaybe<Array<ProposalDiscussionWhereUniqueInput>>;
+  create?: InputMaybe<Array<ProposalDiscussionCreateInput>>;
+};
+
+export type ProposalDiscussionRelateToManyForUpdateInput = {
+  connect?: InputMaybe<Array<ProposalDiscussionWhereUniqueInput>>;
+  create?: InputMaybe<Array<ProposalDiscussionCreateInput>>;
+  disconnect?: InputMaybe<Array<ProposalDiscussionWhereUniqueInput>>;
+  set?: InputMaybe<Array<ProposalDiscussionWhereUniqueInput>>;
+};
+
+export type ProposalDiscussionUpdateArgs = {
+  data: ProposalDiscussionUpdateInput;
+  where: ProposalDiscussionWhereUniqueInput;
+};
+
+export type ProposalDiscussionUpdateInput = {
+  caseNumber?: InputMaybe<Scalars['String']['input']>;
+  committee?: InputMaybe<Scalars['String']['input']>;
+  evidenceSha256?: InputMaybe<Scalars['String']['input']>;
+  excerpt?: InputMaybe<Scalars['JSON']['input']>;
+  meeting?: InputMaybe<MeetingRelateToOneForUpdateInput>;
+  mergedIntoCase?: InputMaybe<Scalars['String']['input']>;
+  outcome?: InputMaybe<Scalars['String']['input']>;
+  outcomeConfirmation?: InputMaybe<Scalars['String']['input']>;
+  proposalRefs?: InputMaybe<Scalars['JSON']['input']>;
+  proposals?: InputMaybe<ProposalRelateToManyForUpdateInput>;
+  publishStatus?: InputMaybe<Scalars['String']['input']>;
+  reviewItemId?: InputMaybe<Scalars['String']['input']>;
+  sourceDocuments?: InputMaybe<Scalars['JSON']['input']>;
+  sourceSha256?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type ProposalDiscussionWhereInput = {
+  AND?: InputMaybe<Array<ProposalDiscussionWhereInput>>;
+  NOT?: InputMaybe<Array<ProposalDiscussionWhereInput>>;
+  OR?: InputMaybe<Array<ProposalDiscussionWhereInput>>;
+  caseNumber?: InputMaybe<StringFilter>;
+  committee?: InputMaybe<StringFilter>;
+  evidenceSha256?: InputMaybe<StringFilter>;
+  id?: InputMaybe<IdFilter>;
+  meeting?: InputMaybe<MeetingWhereInput>;
+  mergedIntoCase?: InputMaybe<StringFilter>;
+  outcome?: InputMaybe<StringFilter>;
+  outcomeConfirmation?: InputMaybe<StringNullableFilter>;
+  proposals?: InputMaybe<ProposalManyRelationFilter>;
+  publishStatus?: InputMaybe<StringNullableFilter>;
+  reviewItemId?: InputMaybe<StringFilter>;
+  sourceSha256?: InputMaybe<StringFilter>;
+};
+
+export type ProposalDiscussionWhereUniqueInput = {
+  id?: InputMaybe<Scalars['ID']['input']>;
+  reviewItemId?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type ProposalManyRelationFilter = {
@@ -1617,6 +1792,7 @@ export type ProposalUpdateInput = {
   coSigners?: InputMaybe<PeopleRelateToManyForUpdateInput>;
   cost?: InputMaybe<Scalars['Float']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
+  discussions?: InputMaybe<ProposalDiscussionRelateToManyForUpdateInput>;
   freezeAmount?: InputMaybe<Scalars['Float']['input']>;
   government?: InputMaybe<GovernmentRelateToOneForUpdateInput>;
   historicalParentProposals?: InputMaybe<ProposalRelateToOneForUpdateInput>;
@@ -1651,6 +1827,7 @@ export type ProposalWhereInput = {
   coSigners?: InputMaybe<PeopleManyRelationFilter>;
   cost?: InputMaybe<FloatNullableFilter>;
   description?: InputMaybe<StringNullableFilter>;
+  discussions?: InputMaybe<ProposalDiscussionManyRelationFilter>;
   freezeAmount?: InputMaybe<FloatNullableFilter>;
   government?: InputMaybe<GovernmentWhereInput>;
   historicalParentProposals?: InputMaybe<ProposalWhereInput>;
@@ -1705,6 +1882,9 @@ export type Query = {
   peopleList?: Maybe<Array<People>>;
   peopleListCount?: Maybe<Scalars['Int']['output']>;
   proposal?: Maybe<Proposal>;
+  proposalDiscussion?: Maybe<ProposalDiscussion>;
+  proposalDiscussions?: Maybe<Array<ProposalDiscussion>>;
+  proposalDiscussionsCount?: Maybe<Scalars['Int']['output']>;
   proposals?: Maybe<Array<Proposal>>;
   proposalsCount?: Maybe<Scalars['Int']['output']>;
   recognitionImage?: Maybe<RecognitionImage>;
@@ -1857,6 +2037,25 @@ export type QueryPeopleListCountArgs = {
 
 export type QueryProposalArgs = {
   where: ProposalWhereUniqueInput;
+};
+
+
+export type QueryProposalDiscussionArgs = {
+  where: ProposalDiscussionWhereUniqueInput;
+};
+
+
+export type QueryProposalDiscussionsArgs = {
+  cursor?: InputMaybe<ProposalDiscussionWhereUniqueInput>;
+  orderBy?: Array<ProposalDiscussionOrderByInput>;
+  skip?: Scalars['Int']['input'];
+  take?: InputMaybe<Scalars['Int']['input']>;
+  where?: ProposalDiscussionWhereInput;
+};
+
+
+export type QueryProposalDiscussionsCountArgs = {
+  where?: ProposalDiscussionWhereInput;
 };
 
 
@@ -2276,37 +2475,28 @@ export type TermWhereUniqueInput = {
 export type User = {
   __typename?: 'User';
   email?: Maybe<Scalars['String']['output']>;
+  googleSubject?: Maybe<Scalars['String']['output']>;
   id: Scalars['ID']['output'];
+  isActive?: Maybe<Scalars['Boolean']['output']>;
   isProtected?: Maybe<Scalars['Boolean']['output']>;
   name?: Maybe<Scalars['String']['output']>;
-  password?: Maybe<PasswordState>;
   role?: Maybe<Scalars['String']['output']>;
-};
-
-export type UserAuthenticationWithPasswordFailure = {
-  __typename?: 'UserAuthenticationWithPasswordFailure';
-  message: Scalars['String']['output'];
-};
-
-export type UserAuthenticationWithPasswordResult = UserAuthenticationWithPasswordFailure | UserAuthenticationWithPasswordSuccess;
-
-export type UserAuthenticationWithPasswordSuccess = {
-  __typename?: 'UserAuthenticationWithPasswordSuccess';
-  item: User;
-  sessionToken: Scalars['String']['output'];
 };
 
 export type UserCreateInput = {
   email?: InputMaybe<Scalars['String']['input']>;
+  googleSubject?: InputMaybe<Scalars['String']['input']>;
+  isActive?: InputMaybe<Scalars['Boolean']['input']>;
   isProtected?: InputMaybe<Scalars['Boolean']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
-  password?: InputMaybe<Scalars['String']['input']>;
   role?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type UserOrderByInput = {
   email?: InputMaybe<OrderDirection>;
+  googleSubject?: InputMaybe<OrderDirection>;
   id?: InputMaybe<OrderDirection>;
+  isActive?: InputMaybe<OrderDirection>;
   isProtected?: InputMaybe<OrderDirection>;
   name?: InputMaybe<OrderDirection>;
   role?: InputMaybe<OrderDirection>;
@@ -2330,9 +2520,10 @@ export type UserUpdateArgs = {
 
 export type UserUpdateInput = {
   email?: InputMaybe<Scalars['String']['input']>;
+  googleSubject?: InputMaybe<Scalars['String']['input']>;
+  isActive?: InputMaybe<Scalars['Boolean']['input']>;
   isProtected?: InputMaybe<Scalars['Boolean']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
-  password?: InputMaybe<Scalars['String']['input']>;
   role?: InputMaybe<Scalars['String']['input']>;
 };
 
@@ -2341,7 +2532,9 @@ export type UserWhereInput = {
   NOT?: InputMaybe<Array<UserWhereInput>>;
   OR?: InputMaybe<Array<UserWhereInput>>;
   email?: InputMaybe<StringFilter>;
+  googleSubject?: InputMaybe<StringNullableFilter>;
   id?: InputMaybe<IdFilter>;
+  isActive?: InputMaybe<BooleanFilter>;
   isProtected?: InputMaybe<BooleanFilter>;
   name?: InputMaybe<StringFilter>;
   role?: InputMaybe<StringFilter>;
@@ -2349,6 +2542,7 @@ export type UserWhereInput = {
 
 export type UserWhereUniqueInput = {
   email?: InputMaybe<Scalars['String']['input']>;
+  googleSubject?: InputMaybe<Scalars['String']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
@@ -2391,6 +2585,13 @@ export type RecognitionImagesQueryVariables = Exact<{ [key: string]: never; }>;
 
 
 export type RecognitionImagesQuery = { __typename?: 'Query', recognitionImagesCount?: number | null, recognitionImages?: Array<{ __typename?: 'RecognitionImage', result?: string | null }> | null };
+
+export type GetProposalDiscussionsQueryVariables = Exact<{
+  id: Scalars['ID']['input'];
+}>;
+
+
+export type GetProposalDiscussionsQuery = { __typename?: 'Query', proposalDiscussions?: Array<{ __typename?: 'ProposalDiscussion', id: string, committee?: string | null, caseNumber?: string | null, outcome?: string | null, outcomeConfirmation?: string | null, excerpt?: any | null, meeting?: { __typename?: 'Meeting', id: string, displayName?: string | null, meetingDate?: any | null, location?: string | null, meetingRecordUrl?: string | null } | null }> | null };
 
 export type PeopleQueryVariables = Exact<{
   where: PeopleWhereUniqueInput;
@@ -2594,6 +2795,27 @@ export const RecognitionImagesDocument = new TypedDocumentString(`
   recognitionImagesCount
 }
     `) as unknown as TypedDocumentString<RecognitionImagesQuery, RecognitionImagesQueryVariables>;
+export const GetProposalDiscussionsDocument = new TypedDocumentString(`
+    query GetProposalDiscussions($id: ID!) {
+  proposalDiscussions(
+    where: {proposals: {some: {id: {equals: $id}}}, publishStatus: {equals: "published"}}
+  ) {
+    id
+    committee
+    caseNumber
+    outcome
+    outcomeConfirmation
+    excerpt
+    meeting {
+      id
+      displayName
+      meetingDate
+      location
+      meetingRecordUrl
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<GetProposalDiscussionsQuery, GetProposalDiscussionsQueryVariables>;
 export const PeopleDocument = new TypedDocumentString(`
     query People($where: PeopleWhereUniqueInput!) {
   people(where: $where) {

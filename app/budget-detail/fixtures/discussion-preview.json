@@ -1,0 +1,248 @@
+{
+  "example_only": true,
+  "proposal": {
+    "id": "預覽",
+    "reason": "115 年度行政院及所屬預算案於「行政院」編列預算16億4,715 萬6千元。原住民族綜合發展基金多年缺乏妥善管理與足額撥補，財務狀況已瀕臨失衡。105\n年基金現金尚有約 97 億元，惟依今年4 月綜發基金月報，基金現金僅剩 1.5 億元，累積短絀已近 68 億元，顯示基金已陷入嚴重財務危機。\n\n本席於 113 年中央政府總預算案附屬單位預算非營業基金審查時，即已提出並通過主決議，要求原住民族委員會向行政院爭取，以三年平均攤補方式處理相關財務缺口，以穩定基金運作並確保財政永續。惟行政院 115 年度原應撥補 23 億元，實際僅編列5 億元，顯未依決議精神足額處理，導致基金缺口持續擴大，業務推動風險升高。\n\n原住民族綜合發展基金修關原住民族產業、經濟、就業及長期發展，不能任由基金一步步走向破產。行政院及原民會應正視財務缺口， 立即提出分年撥補期程、財源規劃及基金健全方案。\n\n爰該項預算減列 1,000 萬元並凍結1,000 萬元； 俟行政院及所屬立即撥付 115 年承諾額度，並於 1 個月內向立法院內政委員會提出基金撥補規劃、分年期程及財務改善專案報告，經同意後，始得動支。",
+    "government": {
+      "name": "行政院",
+      "category": "行政院"
+    },
+    "cost": 1647156000.0,
+    "freezeAmount": 10000000.0,
+    "reductionAmount": 10000000.0,
+    "proposalTypes": [
+      "freeze",
+      "reduce"
+    ],
+    "proposers": [
+      {
+        "name": "高金素梅"
+      }
+    ],
+    "coSigners": [
+      {
+        "name": "廖先翔"
+      },
+      {
+        "name": "丁學忠"
+      }
+    ],
+    "budgetImageUrls": [
+      "https://storage.googleapis.com/ccw-tw-prod/image/two-round-proposals-interior-foreign-economic-p063-20260806/pages/page-063.jpg"
+    ],
+    "meetings": [],
+    "unfreezeHistory": [],
+    "historicalProposals": [],
+    "mergedProposals": [],
+    "result": null,
+    "react_good": 0,
+    "react_angry": 0,
+    "react_disappoint": 0,
+    "react_whatever": 0
+  },
+  "discussions": [
+    {
+      "id": "preview-negotiation",
+      "committee": "內政委員會",
+      "caseNumber": "1",
+      "outcome": "保留",
+      "outcomeConfirmation": "confirmed",
+      "meeting": {
+        "id": "195",
+        "displayName": "2026/8/6",
+        "meetingDate": "2026-08-05T16:00:00.000Z",
+        "location": "negotiation",
+        "meetingRecordUrl": "https://ppg.ly.gov.tw/ppg/sittings/2026080548/details?meetingDate=115/08/06&meetingTime=09:30&departmentCode=null",
+        "description": ""
+      },
+      "excerpt": {
+        "selection_status": "edited",
+        "updated_at": "2026-12-08T06:36:30.335Z",
+        "context_paragraph_ids": [
+          "1156702_00002:full:25",
+          "1156702_00002:full:26",
+          "1156702_00002:full:27"
+        ],
+        "excluded_paragraph_ids": [
+          "1156702_00002:full:26"
+        ],
+        "blocks": [
+          {
+            "type": "paragraph",
+            "paragraph_id": "1156702_00002:full:25",
+            "document_id": "1156702_00002",
+            "paragraph_number": 25,
+            "text": "謝謝各位黨團幹部，我們開始進入內政委員會。現在進入行政院主管第1案，高金素梅委員保留，減列1,000萬元、凍結1,000萬元，請張秘書長表達。",
+            "images": [],
+            "source_url": "https://v2.ly.govapi.tw/gazette_agenda_doc/1156702_00002/txt"
+          },
+          {
+            "type": "omission",
+            "marker": "⋯⋯",
+            "reason": "editor_removed",
+            "document_id": "1156702_00002",
+            "from_paragraph": 26,
+            "to_paragraph": 26,
+            "omitted_count": 1
+          },
+          {
+            "type": "paragraph",
+            "paragraph_id": "1156702_00002:full:27",
+            "document_id": "1156702_00002",
+            "paragraph_number": 27,
+            "text": "主席：好，我們保留。",
+            "images": [],
+            "source_url": "https://v2.ly.govapi.tw/gazette_agenda_doc/1156702_00002/txt"
+          }
+        ],
+        "plain_text": "謝謝各位黨團幹部，我們開始進入內政委員會。現在進入行政院主管第1案，高金素梅委員保留，減列1,000萬元、凍結1,000萬元，請張秘書長表達。\n\n⋯⋯\n\n主席：好，我們保留。",
+        "has_omissions": true,
+        "has_content": true
+      }
+    },
+    {
+      "id": "preview-plenary",
+      "committee": "內政委員會",
+      "caseNumber": "1",
+      "outcome": null,
+      "outcomeConfirmation": "needs_check",
+      "meeting": {
+        "id": "",
+        "meetingDate": "2026-08-14",
+        "location": "plenary",
+        "displayName": "2026/8/14 院會",
+        "meetingRecordUrl": "https://v2.ly.govapi.tw/gazette_agenda_doc/1157003_00003/html"
+      },
+      "excerpt": {
+        "blocks": [
+          {
+            "type": "paragraph",
+            "paragraph_id": "1157003_00003:full:59",
+            "document_id": "1157003_00003",
+            "paragraph_number": 59,
+            "text": "主席：現在處理第1案，第2案併第1案處理。",
+            "images": [],
+            "source_url": "https://v2.ly.govapi.tw/gazette_agenda_doc/1157003_00003/html"
+          },
+          {
+            "type": "paragraph",
+            "paragraph_id": "1157003_00003:full:60",
+            "document_id": "1157003_00003",
+            "paragraph_number": 60,
+            "text": "國民黨黨團提案：",
+            "images": [],
+            "source_url": "https://v2.ly.govapi.tw/gazette_agenda_doc/1157003_00003/html"
+          },
+          {
+            "type": "paragraph",
+            "paragraph_id": "1157003_00003:full:61",
+            "document_id": "1157003_00003",
+            "paragraph_number": 61,
+            "text": "[[IMAGE https://lydata.ronny-s3.click/agenda-pic/LCIDC01_1157003_00003.doc-b2a2e007c455ccb01bdeb0d63b9dd933.jpg]]",
+            "images": [
+              "https://lydata.ronny-s3.click/agenda-pic/LCIDC01_1157003_00003.doc-b2a2e007c455ccb01bdeb0d63b9dd933.jpg"
+            ],
+            "source_url": "https://v2.ly.govapi.tw/gazette_agenda_doc/1157003_00003/html"
+          },
+          {
+            "type": "paragraph",
+            "paragraph_id": "1157003_00003:full:62",
+            "document_id": "1157003_00003",
+            "paragraph_number": 62,
+            "text": "主席：請宣讀。",
+            "images": [],
+            "source_url": "https://v2.ly.govapi.tw/gazette_agenda_doc/1157003_00003/html"
+          },
+          {
+            "type": "paragraph",
+            "paragraph_id": "1157003_00003:full:63",
+            "document_id": "1157003_00003",
+            "paragraph_number": 63,
+            "text": "1.",
+            "images": [],
+            "source_url": "https://v2.ly.govapi.tw/gazette_agenda_doc/1157003_00003/html"
+          },
+          {
+            "type": "paragraph",
+            "paragraph_id": "1157003_00003:full:64",
+            "document_id": "1157003_00003",
+            "paragraph_number": 64,
+            "text": "[[IMAGE https://lydata.ronny-s3.click/agenda-pic/LCIDC01_1157003_00003.doc-80181a3a46beef5c8180692afc5ba7a2.jpg]]",
+            "images": [
+              "https://lydata.ronny-s3.click/agenda-pic/LCIDC01_1157003_00003.doc-80181a3a46beef5c8180692afc5ba7a2.jpg"
+            ],
+            "source_url": "https://v2.ly.govapi.tw/gazette_agenda_doc/1157003_00003/html"
+          },
+          {
+            "type": "paragraph",
+            "paragraph_id": "1157003_00003:full:65",
+            "document_id": "1157003_00003",
+            "paragraph_number": 65,
+            "text": "主席：我們現在開始進行表決，開始按鈴7分鐘，並分發表決卡。",
+            "images": [],
+            "source_url": "https://v2.ly.govapi.tw/gazette_agenda_doc/1157003_00003/html"
+          },
+          {
+            "type": "paragraph",
+            "paragraph_id": "1157003_00003:full:66",
+            "document_id": "1157003_00003",
+            "paragraph_number": 66,
+            "text": "（按鈴）",
+            "images": [],
+            "source_url": "https://v2.ly.govapi.tw/gazette_agenda_doc/1157003_00003/html"
+          },
+          {
+            "type": "paragraph",
+            "paragraph_id": "1157003_00003:full:67",
+            "document_id": "1157003_00003",
+            "paragraph_number": 67,
+            "text": "主席：按鈴7分鐘時間已到，請問各位委員是否都有拿到表決卡？",
+            "images": [],
+            "source_url": "https://v2.ly.govapi.tw/gazette_agenda_doc/1157003_00003/html"
+          },
+          {
+            "type": "paragraph",
+            "paragraph_id": "1157003_00003:full:68",
+            "document_id": "1157003_00003",
+            "paragraph_number": 68,
+            "text": "我們開始進行表決。針對第1案，民進黨黨團要求記名表決，我們開始進行記名表決，贊成按贊成，反對按反對，時間1分鐘，現在開始。",
+            "images": [],
+            "source_url": "https://v2.ly.govapi.tw/gazette_agenda_doc/1157003_00003/html"
+          },
+          {
+            "type": "paragraph",
+            "paragraph_id": "1157003_00003:full:69",
+            "document_id": "1157003_00003",
+            "paragraph_number": 69,
+            "text": "（進行表決）",
+            "images": [],
+            "source_url": "https://v2.ly.govapi.tw/gazette_agenda_doc/1157003_00003/html"
+          },
+          {
+            "type": "paragraph",
+            "paragraph_id": "1157003_00003:full:70",
+            "document_id": "1157003_00003",
+            "paragraph_number": 70,
+            "text": "主席：報告表決結果：在場出席委員110位，贊成59位，反對51位，贊成者多數，本案通過。",
+            "images": [],
+            "source_url": "https://v2.ly.govapi.tw/gazette_agenda_doc/1157003_00003/html"
+          },
+          {
+            "type": "omission",
+            "marker": "⋯⋯",
+            "reason": "context_gap"
+          },
+          {
+            "type": "paragraph",
+            "paragraph_id": "1157003_00003:full:75",
+            "document_id": "1157003_00003",
+            "paragraph_number": 75,
+            "text": "委員高金素梅等提案",
+            "images": [],
+            "source_url": "https://v2.ly.govapi.tw/gazette_agenda_doc/1157003_00003/html"
+          }
+        ]
+      }
+    }
+  ]
+}

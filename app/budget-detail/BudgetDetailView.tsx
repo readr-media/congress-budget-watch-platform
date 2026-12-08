@@ -1,5 +1,4 @@
 import { NavLink } from "react-router";
-import { Timeline } from "../components/timeline/Timeline";
 import Image from "~/components/image";
 import { VoteButtons } from "~/components/VoteButtons";
 import { formatNumber } from "./helpers";
@@ -7,6 +6,8 @@ import type { Proposal } from "~/graphql/graphql";
 import type { TimelineItem, MergedProposalInfo } from "./helpers";
 import ProposalImageGallery from "./proposal-image-gallery";
 import { getProposalBudgetAmount } from "~/utils/proposal-budget-amount";
+import ProposalDiscussions from "./proposal-discussions";
+import { buildReviewTimeline } from "./review-timeline";
 
 interface BudgetDetailViewProps {
   isDesktop: boolean;
@@ -32,6 +33,8 @@ interface BudgetDetailViewProps {
   showLastYearSection: boolean;
   shouldShowBudgetInfo: boolean;
   proposalKey: string;
+  discussions?: unknown;
+  isPreview?: boolean;
 }
 
 const BudgetDetailView = ({
@@ -58,6 +61,8 @@ const BudgetDetailView = ({
   showLastYearSection,
   shouldShowBudgetInfo,
   proposalKey,
+  discussions,
+  isPreview = false,
 }: BudgetDetailViewProps) => {
   const renderResultStatus = (
     fallbackClassName: string,
@@ -90,6 +95,8 @@ const BudgetDetailView = ({
   const singleImageUrl = imageUrls[0] ?? "";
   const hasReductionAmount = proposal.reductionAmount != null;
   const hasFreezeAmount = proposal.freezeAmount != null;
+  const hasReviewHistory =
+    buildReviewTimeline(timelineData, discussions).length > 0;
 
   if (isDesktop)
     return (
@@ -185,18 +192,6 @@ const BudgetDetailView = ({
                 </section>
                 {/* row 2 */}
                 <section className="flex">
-                  <div className="min-w-fit">
-                    <p className="bg-brand-accent w-fit rounded-t-lg border-2 border-black px-2.5 py-1 text-white">
-                      審議階段
-                    </p>
-                    <div className="flex w-fit border-t pt-4 pr-13 md:pr-24">
-                      {timelineData.length > 0 ? (
-                        <Timeline items={timelineData} />
-                      ) : (
-                        <p className="text-gray-500">暫無審議資料</p>
-                      )}
-                    </div>
-                  </div>
                   <div className="grow">
                     <p className="bg-brand-accent w-fit rounded-t-lg border-2 border-black px-2.5 py-1 text-white">
                       是否併案
@@ -250,6 +245,10 @@ const BudgetDetailView = ({
                     </div>
                   </div>
                 </section>
+                <ProposalDiscussions
+                  records={discussions}
+                  timelineData={timelineData}
+                />
                 {/* row 4 without a single image */}
                 {!hasSingleImage && (
                   <section className="flex">
@@ -409,9 +408,11 @@ const BudgetDetailView = ({
                   </section>
                 )}
                 {/* row 7 */}
-                <section className="mt-25 flex justify-center gap-x-10">
-                  <VoteButtons key={proposalKey} proposal={proposal} />
-                </section>
+                {!isPreview && (
+                  <section className="mt-25 flex justify-center gap-x-10">
+                    <VoteButtons key={proposalKey} proposal={proposal} />
+                  </section>
+                )}
               </div>
             </div>
           </div>
@@ -467,17 +468,6 @@ const BudgetDetailView = ({
               </div>
             </section>
           )}
-
-          <section className="border-neutral-250 border-b pb-4">
-            <p className="mt-3 text-lg font-bold">審議階段</p>
-            <div className="mt-4">
-              {timelineData.length > 0 ? (
-                <Timeline items={timelineData} />
-              ) : (
-                <p className="text-gray-500">暫無審議資料</p>
-              )}
-            </div>
-          </section>
 
           <div className="mt-3 flex flex-col gap-y-3">
             <p className="font-bold">是否併案</p>
@@ -552,6 +542,11 @@ const BudgetDetailView = ({
           </div>
           {/* divider */}
           <div className="my-4 h-px w-full bg-gray-300" />
+          <ProposalDiscussions
+            records={discussions}
+            timelineData={timelineData}
+          />
+          {hasReviewHistory && <div className="my-4 h-px w-full bg-gray-300" />}
           <div className="flex gap-x-10">
             <section className="flex flex-col gap-y-4">
               <p className="font-bold">預算金額</p>
@@ -663,9 +658,11 @@ const BudgetDetailView = ({
               <ProposalImageGallery imageUrls={imageUrls} />
             </>
           )}
-          <section className="gird-rows-auto mt-11 grid items-center justify-items-center gap-10">
-            <VoteButtons key={proposalKey} proposal={proposal} />
-          </section>
+          {!isPreview && (
+            <section className="gird-rows-auto mt-11 grid items-center justify-items-center gap-10">
+              <VoteButtons key={proposalKey} proposal={proposal} />
+            </section>
+          )}
         </div>
       </div>
     </>

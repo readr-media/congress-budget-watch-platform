@@ -2,7 +2,7 @@ import type { CodegenConfig } from "@graphql-codegen/cli";
 import { GQL_ENDPOINTS } from "./app/constants/endpoints";
 
 const config = {
-  schema: GQL_ENDPOINTS,
+  schema: process.env.GRAPHQL_SCHEMA_PATH || GQL_ENDPOINTS,
   documents: ["app/**/*.{ts,tsx}"],
   ignoreNoDocuments: true,
   concurrency: 1,
