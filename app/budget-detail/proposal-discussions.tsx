@@ -173,9 +173,6 @@ export default function ProposalDiscussions({
                           className="text-brand-primary underline decoration-1 underline-offset-4"
                         >
                           {event.label}
-                          <span className="ml-2 text-xs font-normal">
-                            會議記錄 ↗
-                          </span>
                         </a>
                       ) : (
                         event.label

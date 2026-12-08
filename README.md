@@ -8,7 +8,7 @@ excerpts within each meeting. Meetings without excerpts remain visible, includin
 their historical-version links and unfreeze markers. Meetings are ordered by date
 in Asia/Taipei; headings link to `Meeting.meetingRecordUrl`. The first excerpt
 opens initially when short. Excerpts over five paragraphs or 1,200 characters
-start collapsed, with a three-line preview, paragraph count and a collapse
+start collapsed, with a three-line preview of the last retained paragraph, paragraph count and a collapse
 control at the end. Original text and omission blocks remain intact. The section is omitted only
 when neither meeting stages nor discussion content exist.
 Paragraph text and explicit `omission` blocks retain the exporter's order. A

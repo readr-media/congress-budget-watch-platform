@@ -37,7 +37,7 @@ export function excerptReadingInfo(entry: DiscussionEntry) {
   return {
     paragraphCount: paragraphs.length,
     isLong: paragraphs.length > 5 || textLength > 1200,
-    previewText: paragraphs[0]?.text ?? "",
+    previewText: paragraphs.at(-1)?.text ?? "",
   };
 }
 

@@ -106,6 +106,7 @@ test('case 181 defaults to a compact preview while retaining all 17 paragraphs a
   const entry = discussionEntries(long)[0], info = excerptReadingInfo(entry);
   assert.equal(info.paragraphCount, 17);
   assert.equal(info.isLong, true);
+  assert.equal(info.previewText, entry.blocks.filter(block => block.type === 'paragraph').at(-1).text);
   const html = render(long);
   assert.doesNotMatch(html, /<details open/);
   assert.match(html, /展開完整討論（17 段）/);
