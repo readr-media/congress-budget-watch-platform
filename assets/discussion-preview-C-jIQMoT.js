@@ -1,4 +1,4 @@
-import{w as i,r as s,j as a}from"./jsx-runtime-BNvRkouh.js";import{P as l}from"./index-CupVW8JV.js";import"./gql-BKQ8J4-J.js";import"./index-Zy8fbwZh.js";import"./image-Uvw1hvc8.js";import"./budget-detail-skeleton-CfRdyQKS.js";import"./helpers-_jHrP95L.js";import"./VoteButtons-C1LFoH_L.js";import"./proposal-budget-amount-DkR_SIBd.js";import"./mutation-Dpd9uTuI.js";const d={id:"預覽",reason:`115 年度行政院及所屬預算案於「行政院」編列預算16億4,715 萬6千元。原住民族綜合發展基金多年缺乏妥善管理與足額撥補，財務狀況已瀕臨失衡。105
+import{w as i,r as s,j as a}from"./jsx-runtime-BNvRkouh.js";import{P as l}from"./index-BL2X6AC1.js";import"./gql-BKQ8J4-J.js";import"./index-Zy8fbwZh.js";import"./image-Uvw1hvc8.js";import"./budget-detail-skeleton-CfRdyQKS.js";import"./helpers-_jHrP95L.js";import"./VoteButtons-C1LFoH_L.js";import"./proposal-budget-amount-DkR_SIBd.js";import"./mutation-Dpd9uTuI.js";const d={id:"預覽",reason:`115 年度行政院及所屬預算案於「行政院」編列預算16億4,715 萬6千元。原住民族綜合發展基金多年缺乏妥善管理與足額撥補，財務狀況已瀕臨失衡。105
 年基金現金尚有約 97 億元，惟依今年4 月綜發基金月報，基金現金僅剩 1.5 億元，累積短絀已近 68 億元，顯示基金已陷入嚴重財務危機。
 
 本席於 113 年中央政府總預算案附屬單位預算非營業基金審查時，即已提出並通過主決議，要求原住民族委員會向行政院爭取，以三年平均攤補方式處理相關財務缺口，以穩定基金運作並確保財政永續。惟行政院 115 年度原應撥補 23 億元，實際僅編列5 億元，顯未依決議精神足額處理，導致基金缺口持續擴大，業務推動風險升高。
