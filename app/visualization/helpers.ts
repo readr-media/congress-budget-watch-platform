@@ -24,6 +24,7 @@ type VisualizationProposal = {
   reductionAmount: VisualizationProposalBaseFragment["reductionAmount"];
   proposalTypes: VisualizationProposalBaseFragment["proposalTypes"];
   proposers: VisualizationProposalBaseFragment["proposers"];
+  coSigners: VisualizationProposalBaseFragment["coSigners"];
   government: VisualizationProposalWithContextFragment["government"];
   year: VisualizationProposalWithContextFragment["year"];
 };
@@ -46,6 +47,7 @@ const extractProposals = (
       reductionAmount: base.reductionAmount,
       proposalTypes: base.proposalTypes,
       proposers: base.proposers,
+      coSigners: base.coSigners,
       government: proposal.government,
       year: proposal.year,
     };

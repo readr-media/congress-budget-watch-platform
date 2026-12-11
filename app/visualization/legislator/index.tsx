@@ -1,7 +1,6 @@
 import { useMemo, useState, useCallback } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
-import { sumBy, filter } from "lodash";
 import SessionChart, { type YearCommitteeInfo } from "./session-chart";
 import BudgetTypeLegend from "~/components/budget-type-legend";
 import { BUDGET_TYPE_LEGEND_ITEMS } from "~/constants/legends";
@@ -13,11 +12,7 @@ import {
   proposalQueryKeys,
 } from "~/queries";
 import { execute } from "~/graphql/execute";
-import {
-  OrderDirection,
-  ProposalProposalTypeType,
-  type ProposalWhereInput,
-} from "~/graphql/graphql";
+import { OrderDirection, type ProposalWhereInput } from "~/graphql/graphql";
 import {
   transformToGroupedSessionData,
   formatAmountWithUnit,
@@ -30,11 +25,7 @@ import {
   GET_PERSON_BY_ID_QUERY,
   peopleQueryKeys,
 } from "~/queries/people.queries";
-import { BUDGET_BY_LEGISLATOR_URL } from "~/config/budget-endpoints";
-import {
-  budgetByLegislatorSchema,
-  type BudgetByLegislatorPayload,
-} from "~/types/budget-by-legislator.schema";
+import { summarizeProposals } from "../summary";
 import VisualizationLegislatorSkeleton from "~/components/skeleton/visualization-legislator-skeleton";
 import { useMediaQuery } from "usehooks-ts";
 import { VisualizationSelector } from "~/components/visualization-selector";
@@ -44,14 +35,6 @@ type ProposalKind = "proposal" | "proposal-cosign";
 type VisualizationModeType = "amount" | "count";
 
 type TermNumbers = number[];
-
-type SummaryStats = {
-  formattedReductionAmount: string;
-  formattedFreezeAmount: string;
-  reductionProposalsCount: number;
-  freezeProposalsCount: number;
-  mainResolutionCount: number;
-};
 
 type TermEntry = {
   termNumber?: number | null;
@@ -194,30 +177,6 @@ const deriveTermNumbers = (
   );
 
   return [...new Set(committeeTermNumbers)].sort((a, b) => a - b);
-};
-
-const computeSummaryStats = (
-  proposals: ReturnType<typeof mapVisualizationProposals>
-): SummaryStats => {
-  const totalReductionAmount = sumBy(proposals, (p) => p.reductionAmount || 0);
-  const totalFreezeAmount = sumBy(proposals, (p) => p.freezeAmount || 0);
-
-  const reductionProposalsCount = filter(
-    proposals,
-    (p) => p.reductionAmount
-  ).length;
-  const freezeProposalsCount = filter(proposals, (p) => p.freezeAmount).length;
-  const mainResolutionCount = filter(proposals, (p) =>
-    p.proposalTypes?.includes(ProposalProposalTypeType.Other)
-  ).length;
-
-  return {
-    formattedReductionAmount: formatAmountWithUnit(totalReductionAmount),
-    formattedFreezeAmount: formatAmountWithUnit(totalFreezeAmount),
-    reductionProposalsCount,
-    freezeProposalsCount,
-    mainResolutionCount,
-  };
 };
 
 type HeaderProps = {
@@ -395,76 +354,16 @@ const VisualizationLegislator = () => {
     [committees, person?.term]
   );
   const proposals = mapVisualizationProposals(proposalsData);
-  const summary = useMemo(() => computeSummaryStats(proposals), [proposals]);
-
-  const { data: legislatorBudgetSummaryData } = useQuery({
-    queryKey: ["budget", "legislators", proposerId ?? "all", selectedYearValue],
-    queryFn: async (): Promise<BudgetByLegislatorPayload> => {
-      const response = await fetch(BUDGET_BY_LEGISLATOR_URL);
-      if (!response.ok) {
-        throw new Error("無法載入立委預算資料");
-      }
-      const payload = await response.json();
-      const result = budgetByLegislatorSchema.safeParse(payload);
-      if (!result.success) {
-        throw new Error("立委預算資料格式不符合預期");
-      }
-      return result.data;
-    },
-    enabled: !!proposerId,
-  });
-
-  const budgetSummaryForPanel = useMemo<SummaryPanelSummary | undefined>(() => {
-    if (!legislatorBudgetSummaryData) return undefined;
-    const record = legislatorBudgetSummaryData.find(
-      (entry) => entry.yearInfo.year === selectedYearValue
-    );
-    if (!record) return undefined;
-
-    const legislatorEntry =
-      record.legislators?.find(
-        (legislator) => legislator.peopleId === proposerId
-      ) ?? record.legislators?.[0];
-
-    const summarySource =
-      selectedType === "proposal-cosign"
-        ? (legislatorEntry?.allInvolved ??
-          legislatorEntry?.proposerOnly ??
-          record.overall)
-        : (legislatorEntry?.proposerOnly ??
-          legislatorEntry?.allInvolved ??
-          record.overall);
-
-    if (!summarySource) return undefined;
-
-    const reductionAmount = summarySource.reductionAmount ?? 0;
-    const freezeAmount = summarySource.freezeAmount ?? 0;
-
+  const summaryForPanel = useMemo<SummaryPanelSummary>(() => {
+    const summary = summarizeProposals(proposals);
     return {
-      formattedReductionAmount: formatAmountWithUnit(reductionAmount),
-      formattedFreezeAmount: formatAmountWithUnit(freezeAmount),
-      reductionCount: summarySource.reductionCount ?? 0,
-      freezeCount: summarySource.freezeCount ?? 0,
-      mainResolutionCount: summarySource.otherCount ?? 0,
+      formattedReductionAmount: formatAmountWithUnit(summary.reductionAmount),
+      formattedFreezeAmount: formatAmountWithUnit(summary.freezeAmount),
+      reductionCount: summary.reductionCount,
+      freezeCount: summary.freezeCount,
+      mainResolutionCount: summary.otherCount,
     };
-  }, [
-    legislatorBudgetSummaryData,
-    proposerId,
-    selectedType,
-    selectedYearValue,
-  ]);
-
-  const summaryForPanel = useMemo<SummaryPanelSummary>(
-    () =>
-      budgetSummaryForPanel ?? {
-        formattedReductionAmount: summary.formattedReductionAmount,
-        formattedFreezeAmount: summary.formattedFreezeAmount,
-        reductionCount: summary.reductionProposalsCount,
-        freezeCount: summary.freezeProposalsCount,
-        mainResolutionCount: summary.mainResolutionCount,
-      },
-    [budgetSummaryForPanel, summary]
-  );
+  }, [proposals]);
 
   const isDesktop = useMediaQuery("(min-width: 768px)");
   const navigate = useNavigate();
@@ -503,18 +402,18 @@ const VisualizationLegislator = () => {
             className="mt-1 md:mt-0"
           />
           <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
-          <VisualizationSelector
-            options={YEAR_OPTIONS}
-            value={selectedYearOption}
-            onChange={(option) => {
-              handleYearChange(option as SelectOption);
-            }}
-            aria-label="選擇年度"
-            inputId="visualization-legislator-year"
-            variant="year-dropdown"
-            wrapperClassName="w-[200px]"
-          />
-        </div>
+            <VisualizationSelector
+              options={YEAR_OPTIONS}
+              value={selectedYearOption}
+              onChange={(option) => {
+                handleYearChange(option as SelectOption);
+              }}
+              aria-label="選擇年度"
+              inputId="visualization-legislator-year"
+              variant="year-dropdown"
+              wrapperClassName="w-[200px]"
+            />
+          </div>
         </div>
         <ModeSelector mode={mode} onChange={setMode} />
         <SummaryPanel summary={summaryForPanel} />

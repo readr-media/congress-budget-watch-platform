@@ -71,27 +71,27 @@ function matches(item, where = {}) {
     return matches(item[key], value);
   });
 }
-const rows = (where) => fixtures.filter((p) => matches(p, where));
-const root = {
+const rows = (where, dataset) => dataset.filter((p) => matches(p, where));
+const makeRoot = (dataset) => ({
   proposals: ({ where, skip = 0, take = 1000 }) =>
-    rows(where)
+    rows(where, dataset)
       .slice(skip, skip + take)
       .map((p) => ({
         ...p,
         mergedProposals: ({ where }) =>
-          rows(where).filter((p) => ["2", "3", "4"].includes(p.id)),
+          rows(where, dataset).filter((p) => ["2", "3", "4"].includes(p.id)),
         historicalProposals: ({ where }) =>
-          rows(where).filter((p) => ["2", "3", "4"].includes(p.id)),
+          rows(where, dataset).filter((p) => ["2", "3", "4"].includes(p.id)),
         mergedParentProposals: fixtures[2],
         historicalParentProposals: fixtures[3],
       })),
-  proposalsCount: ({ where }) => rows(where).length,
-};
-async function run(name, variables = {}) {
+  proposalsCount: ({ where }) => rows(where, dataset).length,
+});
+async function run(name, variables = {}, dataset = fixtures) {
   const result = await graphql({
     schema,
     source: operations.get(name),
-    rootValue: root,
+    rootValue: makeRoot(dataset),
     variableValues: variables,
   });
   assert.equal(result.errors, undefined, JSON.stringify(result.errors));
@@ -187,6 +187,75 @@ require.extensions[".ts"] = (module, filename) => {
 const {
   publishedRelation,
 } = require("../app/budget-detail/published-relations.ts");
+const { summarizeProposals } = require("../app/visualization/summary.ts");
+
+test("visualization always excludes both child relationships and keeps their published parent", async () => {
+  const dataset = [
+    { ...fixtures[0], freezeAmount: 100, proposalTypes: ["freeze"] },
+    { ...fixtures[1], reductionAmount: 50, proposalTypes: ["reduce"] },
+    { ...fixtures[2], freezeAmount: 900 },
+    {
+      ...fixtures[0],
+      id: "5",
+      mergedParentProposals: { id: "1" },
+      freezeAmount: 1000,
+    },
+    {
+      ...fixtures[0],
+      id: "6",
+      historicalParentProposals: { id: "1" },
+      freezeAmount: 2000,
+    },
+    {
+      ...fixtures[0],
+      id: "7",
+      mergedParentProposals: { id: "1" },
+      historicalParentProposals: { id: "2" },
+      freezeAmount: 3000,
+    },
+  ];
+  const data = await run("GetVisualizationProposals", { where: {} }, dataset);
+  assert.deepEqual(
+    data.proposals.map((p) => p.id),
+    ["1", "2"]
+  );
+  assert.deepEqual(summarizeProposals(data.proposals), {
+    reductionAmount: 50,
+    freezeAmount: 100,
+    reductionCount: 1,
+    freezeCount: 1,
+    otherCount: 0,
+  });
+  const forced = await run(
+    "GetVisualizationProposals",
+    { where: { OR: [{ id: { equals: "5" } }, { id: { equals: "6" } }] } },
+    dataset
+  );
+  assert.deepEqual(forced.proposals, []);
+  const list = await run(
+    "GetPaginatedProposals",
+    { ...pagination(), take: 10 },
+    dataset
+  );
+  assert.ok(list.proposals.some((p) => p.id === "5"));
+  assert.ok(list.proposals.some((p) => p.id === "6"));
+});
+
+test("live summaries count a proposal once for a person appearing in both roles", () => {
+  const person = { id: "1", name: "甲" };
+  const rows = [
+    { freezeAmount: 100, proposers: [person], coSigners: [person] },
+    { reductionAmount: 50, coSigners: [person] },
+    { freezeAmount: 999, proposers: [{ id: "2", name: "乙" }] },
+  ];
+  assert.deepEqual(summarizeProposals(rows, { value: "1", label: "甲" }), {
+    reductionAmount: 50,
+    freezeAmount: 100,
+    reductionCount: 1,
+    freezeCount: 1,
+    otherCount: 0,
+  });
+});
 test("to-one parent links fail closed for draft, null and missing statuses", () => {
   assert.equal(
     publishedRelation({ id: "1", publishStatus: "published" }).id,

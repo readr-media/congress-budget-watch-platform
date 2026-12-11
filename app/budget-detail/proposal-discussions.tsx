@@ -136,9 +136,6 @@ export default function ProposalDiscussions({
         審議過程
       </h2>
       <div className="border-t border-black pt-4">
-        <p className="mb-4 text-sm text-neutral-500">
-          依會議日期呈現審議歷程，有討論節錄的會議可展開閱讀。
-        </p>
         <ol className="ml-2">
           {events.map((event, index) => (
             <li

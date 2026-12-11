@@ -3,11 +3,14 @@ import { useNavigate } from "react-router";
 import VisualizationSkeleton from "~/components/skeleton/visualization-skeleton";
 import useChartDimensions from "~/hooks/useChartDimensions";
 import type { CirclePackPadding } from "./circle-pack-types";
-import { type NodeDatum } from "./helpers";
+import {
+  formatAmountWithUnit,
+  mapVisualizationProposals,
+  type NodeDatum,
+} from "./helpers";
 import { useVisualizationState } from "./use-visualization-state";
 import type { VisualizationViewProps } from "./types";
-import useFetchLegislatorBudget from "~/hooks/use-fetch-legislator-budget";
-import useFetchDepartmentBudget from "~/hooks/use-fetch-department-budget";
+import { summarizeProposals } from "./summary";
 
 const VisualizationContainer = ({
   children,
@@ -45,31 +48,30 @@ const VisualizationContainer = ({
     isDesktop,
     isLoading,
     isError,
+    rawData,
     visualizationData,
     legislatorVisualizationData,
     selectedDepartmentCategorizedData,
   } = useVisualizationState();
-  const selectedYearValue = Number.parseInt(selectedYear.value, 10);
-  const resolvedYear = Number.isNaN(selectedYearValue) ? 0 : selectedYearValue;
-
-  const {
-    legislatorSummary,
-    isLegislatorBudgetLoading,
-    isLegislatorBudgetError,
-  } = useFetchLegislatorBudget({
-    selectedLegislatorOption,
-    activeTab,
-    isShowingAll,
-    year: resolvedYear,
-  });
-  const {
-    departmentSummary,
-    isDepartmentBudgetLoading,
-    isDepartmentBudgetError,
-  } = useFetchDepartmentBudget({
-    activeTab,
-    year: resolvedYear,
-  });
+  const [legislatorSummary, departmentSummary] = useMemo(() => {
+    const proposals = mapVisualizationProposals(rawData);
+    const toPanel = (summary: ReturnType<typeof summarizeProposals>) => ({
+      formattedReductionAmount: formatAmountWithUnit(summary.reductionAmount),
+      formattedFreezeAmount: formatAmountWithUnit(summary.freezeAmount),
+      reductionCount: summary.reductionCount,
+      freezeCount: summary.freezeCount,
+      mainResolutionCount: summary.otherCount,
+    });
+    return [
+      toPanel(
+        summarizeProposals(
+          proposals,
+          isShowingAll ? null : selectedLegislatorOption
+        )
+      ),
+      toPanel(summarizeProposals(proposals)),
+    ];
+  }, [rawData, isShowingAll, selectedLegislatorOption]);
 
   const legislatorPadding = useMemo<CirclePackPadding | undefined>(() => {
     if (mode !== "amount") return undefined;
@@ -104,11 +106,11 @@ const VisualizationContainer = ({
     [navigate, selectedYear.value]
   );
 
-  if (isLoading || isLegislatorBudgetLoading || isDepartmentBudgetLoading) {
+  if (isLoading) {
     return <VisualizationSkeleton isDesktop={isDesktop} />;
   }
 
-  if (isError || isLegislatorBudgetError || isDepartmentBudgetError) {
+  if (isError) {
     return (
       <div className="flex h-96 items-center justify-center">
         <p className="text-red-600">資料載入失敗，請稍後再試。</p>

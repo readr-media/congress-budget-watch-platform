@@ -2650,7 +2650,7 @@ export type VisualizationProposalWithContextFragment = (
   & { ' $fragmentRefs'?: { 'VisualizationProposalBaseFragment': VisualizationProposalBaseFragment } }
 ) & { ' $fragmentName'?: 'VisualizationProposalWithContextFragment' };
 
-export type VisualizationProposalBaseFragment = { __typename?: 'Proposal', id: string, freezeAmount?: number | null, reductionAmount?: number | null, proposalTypes?: Array<ProposalProposalTypeType> | null, proposers?: Array<{ __typename?: 'People', id: string, name?: string | null, party?: { __typename?: 'Party', name?: string | null, color?: string | null } | null }> | null } & { ' $fragmentName'?: 'VisualizationProposalBaseFragment' };
+export type VisualizationProposalBaseFragment = { __typename?: 'Proposal', id: string, freezeAmount?: number | null, reductionAmount?: number | null, proposalTypes?: Array<ProposalProposalTypeType> | null, coSigners?: Array<{ __typename?: 'People', id: string, name?: string | null }> | null, proposers?: Array<{ __typename?: 'People', id: string, name?: string | null, party?: { __typename?: 'Party', name?: string | null, color?: string | null } | null }> | null } & { ' $fragmentName'?: 'VisualizationProposalBaseFragment' };
 
 export class TypedDocumentString<TResult, TVariables>
   extends String
@@ -2676,6 +2676,10 @@ export const VisualizationProposalBaseFragmentDoc = new TypedDocumentString(`
   freezeAmount
   reductionAmount
   proposalTypes
+  coSigners {
+    id
+    name
+  }
   proposers {
     id
     name
@@ -2702,6 +2706,10 @@ export const VisualizationProposalWithContextFragmentDoc = new TypedDocumentStri
   freezeAmount
   reductionAmount
   proposalTypes
+  coSigners {
+    id
+    name
+  }
   proposers {
     id
     name
@@ -3083,7 +3091,9 @@ export const Update_Proposal_ReactsDocument = new TypedDocumentString(`
     `) as unknown as TypedDocumentString<Update_Proposal_ReactsMutation, Update_Proposal_ReactsMutationVariables>;
 export const GetVisualizationProposalsDocument = new TypedDocumentString(`
     query GetVisualizationProposals($where: ProposalWhereInput!) {
-  proposals(where: {AND: [$where, {publishStatus: {equals: "published"}}]}) {
+  proposals(
+    where: {AND: [$where, {publishStatus: {equals: "published"}, mergedParentProposals: null, historicalParentProposals: null}]}
+  ) {
     ...VisualizationProposalWithContext
   }
 }
@@ -3102,6 +3112,10 @@ fragment VisualizationProposalBase on Proposal {
   freezeAmount
   reductionAmount
   proposalTypes
+  coSigners {
+    id
+    name
+  }
   proposers {
     id
     name
