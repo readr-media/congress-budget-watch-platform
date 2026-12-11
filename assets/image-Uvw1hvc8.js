@@ -1,4 +1,4 @@
-import{g as s}from"./gql-BhDzUEwV.js";import{j as d}from"./jsx-runtime-BNvRkouh.js";s(`
+import{g as s}from"./gql-BKQ8J4-J.js";import{j as d}from"./jsx-runtime-BNvRkouh.js";s(`
   query GetBudgetsWithGovernment {
     budgets {
       id
@@ -228,7 +228,7 @@ import{g as s}from"./gql-BhDzUEwV.js";import{j as d}from"./jsx-runtime-BNvRkouh.
       unfreezeProgress
     }
   }
-`),t={all:["proposals"],lists:()=>[...t.all,"list"],list:e=>[...t.lists(),{filters:e}],paginated:(e,a)=>[...t.lists(),"paginated",{where:e,year:a}],details:()=>[...t.all,"detail"],detail:e=>[...t.details(),e],years:()=>[...t.all,"years"]},A={all:["proposals"],lists:()=>[...t.all,"list"],list:e=>[...t.lists(),{filters:e}],paginated:(e,a,p,o,l)=>[...t.lists(),"paginated",{page:e,pageSize:a,sort:p,where:o,year:l}],details:()=>[...t.all,"detail"],detail:e=>[...t.details(),e],years:()=>[...t.all,"years"]},S=s(`
+`),t={all:["proposals"],lists:()=>[...t.all,"list"],list:e=>[...t.lists(),{filters:e}],paginated:(e,a)=>[...t.lists(),"paginated",{where:e,year:a}],details:()=>[...t.all,"detail"],detail:e=>[...t.details(),e],years:()=>[...t.all,"years"]},S={all:["proposals"],lists:()=>[...t.all,"list"],list:e=>[...t.lists(),{filters:e}],paginated:(e,a,l,o,p)=>[...t.lists(),"paginated",{page:e,pageSize:a,sort:l,where:o,year:p}],details:()=>[...t.all,"detail"],detail:e=>[...t.details(),e],years:()=>[...t.all,"years"]},A=s(`
   query GetPaginatedProposals(
     $skip: Int!
     $take: Int!
@@ -317,7 +317,16 @@ import{g as s}from"./gql-BhDzUEwV.js";import{j as d}from"./jsx-runtime-BNvRkouh.
 `),i={all:["budgetYear"],list:(e=0,a=1)=>[...i.all,"list",{skip:e,take:a}],latest:()=>[...i.all,"latest"],years:()=>[...i.all,"years"]},G=s(`
   query GetVisualizationProposals($where: ProposalWhereInput!) {
     proposals(
-      where: { AND: [$where, { publishStatus: { equals: "published" } }] }
+      where: {
+        AND: [
+          $where
+          {
+            publishStatus: { equals: "published" }
+            mergedParentProposals: null
+            historicalParentProposals: null
+          }
+        ]
+      }
     ) {
       ...VisualizationProposalWithContext
     }
@@ -339,6 +348,10 @@ import{g as s}from"./gql-BhDzUEwV.js";import{j as d}from"./jsx-runtime-BNvRkouh.
     freezeAmount
     reductionAmount
     proposalTypes
+    coSigners {
+      id
+      name
+    }
     proposers {
       id
       name
@@ -348,4 +361,4 @@ import{g as s}from"./gql-BhDzUEwV.js";import{j as d}from"./jsx-runtime-BNvRkouh.
       }
     }
   }
-`),u="/congress-budget-watch-platform/".replace(/\/$/,""),m=`${u}/`,I=500,y=/^([a-z][a-z\d+\-.]*:)?\/\//i,$=({src:e,...a})=>{const o=y.test(e)?e:`${m}${e.startsWith("/")?e.slice(1):e}`;return d.jsx("img",{src:o,...a})};export{h as G,$ as I,m as S,E as U,P as a,T as b,i as c,G as d,t as e,R as f,r as g,S as h,I as i,b as j,A as k,_ as l,n as p};
+`),u="/congress-budget-watch-platform/".replace(/\/$/,""),m=`${u}/`,I=500,c=/^([a-z][a-z\d+\-.]*:)?\/\//i,$=({src:e,...a})=>{const o=c.test(e)?e:`${m}${e.startsWith("/")?e.slice(1):e}`;return d.jsx("img",{src:o,...a})};export{h as G,$ as I,m as S,E as U,P as a,T as b,i as c,G as d,t as e,R as f,r as g,A as h,I as i,b as j,S as k,_ as l,n as p};
