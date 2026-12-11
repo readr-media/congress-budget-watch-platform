@@ -133,11 +133,15 @@ const BudgetDetailView = ({
                   </div>
                   <div>
                     <p className="bg-brand-accent w-fit rounded-t-lg border-2 border-black px-2.5 py-1 text-white">
-                      提案人（連署）
+                      提案人{cosignersText && "（連署）"}
                     </p>
-                    <p className="flex w-fit border-t pt-4 md:pr-8 lg:pr-12">
+                    <p className="w-fit border-t pt-4 md:pr-8 lg:pr-12">
                       {proposerName}
-                      <br />（{cosignersText}）
+                      {cosignersText && (
+                        <>
+                          <br />（{cosignersText}）
+                        </>
+                      )}
                     </p>
                   </div>
                   <div>
@@ -500,10 +504,10 @@ const BudgetDetailView = ({
           {/* divider */}
           <div className="my-4 h-px w-full bg-gray-300" />
           <div className="flex flex-col gap-y-3">
-            <p className="font-bold">提案人（連署）</p>
+            <p className="font-bold">提案人{cosignersText && "（連署）"}</p>
             <section>
               <p>{proposerName}</p>
-              <p>（{cosignersText}）</p>
+              {cosignersText && <p>（{cosignersText}）</p>}
             </section>
           </div>
           {/* divider */}

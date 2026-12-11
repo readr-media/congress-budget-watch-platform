@@ -105,10 +105,10 @@ export const ProposalDetailContent = ({
   const proposerName = proposal.proposers
     ?.map((proposer) => proposer.name)
     .join("、");
-  const cosignersText =
-    proposal.coSigners && proposal.coSigners.length > 0
-      ? proposal.coSigners.map((s) => s.name).join("、")
-      : "無";
+  const cosignersText = (proposal.coSigners ?? [])
+    .map((s) => s.name?.trim())
+    .filter(Boolean)
+    .join("、");
   const proposalType = getProposalTypeDisplay(proposal.proposalTypes);
   const resultText = getResultDisplay(proposal.result);
   const parentProposalId =
