@@ -87,7 +87,9 @@ export const GET_GOVERNMENTS_QUERY = graphql(`
 
 export const GET_PROPOSAL_GOVERNMENTS_QUERY = graphql(`
   query GetProposalGovernments($where: ProposalWhereInput!) {
-    proposals(where: $where) {
+    proposals(
+      where: { AND: [$where, { publishStatus: { equals: "published" } }] }
+    ) {
       government {
         id
         name

@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:publication": "node --test tests/published-proposals.test.cjs",
     "test:discussions": "node --test tests/discussions.test.cjs tests/discussion-request.test.cjs",
     "build": "react-router build",
     "deploy:gh": "REACT_ROUTER_BASENAME=/congress-budget-watch-platform/ pnpm build && cp build/client/index.html build/client/404.html && gh-pages -d build/client --repo git@github.com:readr-media/congress-budget-watch-platform.git",

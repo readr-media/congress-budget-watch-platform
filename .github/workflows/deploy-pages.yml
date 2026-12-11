@@ -32,7 +32,7 @@ jobs:
       - name: Check discussion compatibility and types
         env:
           DISABLE_MKCERT: "1"
-        run: pnpm test:discussions && pnpm typecheck
+        run: pnpm test:discussions && pnpm test:publication && pnpm typecheck
       - name: Build
         env:
           DISABLE_MKCERT: "1"

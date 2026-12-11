@@ -1,4 +1,4 @@
-import { useParams, redirect } from "react-router";
+import { useParams, Navigate } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMediaQuery } from "usehooks-ts";
 import { execute } from "~/graphql/execute";
@@ -21,6 +21,7 @@ import type { Proposal } from "~/graphql/graphql";
 import BudgetDetailView from "./BudgetDetailView";
 import { GET_PROPOSAL_DISCUSSIONS_QUERY } from "~/queries/discussion.queries";
 import { requestDiscussions } from "./discussion-request";
+import { publishedRelation } from "./published-relations";
 
 const BudgetDetail = () => {
   const { id } = useParams();
@@ -32,6 +33,7 @@ const BudgetDetail = () => {
     queryFn: () => execute(GET_PROPOSAL_BY_ID_QUERY, { id: id! }),
     enabled: !!id, // Only run query if id exists
   });
+  const publicProposal = data?.proposals?.[0];
   const discussions = useQuery({
     queryKey: [...proposalQueryKeys.detail(id!), "discussions"],
     queryFn: ({ signal }) =>
@@ -41,14 +43,18 @@ const BudgetDetail = () => {
         id!,
         signal
       ),
-    enabled: !!id && import.meta.env.VITE_DISCUSSIONS_ENABLED !== "false",
+    enabled:
+      !!publicProposal && import.meta.env.VITE_DISCUSSIONS_ENABLED !== "false",
   });
 
   // Handle loading and error states
   if (isLoading) return <BudgetDetailSkeleton isDesktop={isDesktop} />;
-  if (isError || !data?.proposal) return redirect(ERROR_REDIRECT_ROUTE);
+  if (isError) return <Navigate to={ERROR_REDIRECT_ROUTE} replace />;
+  if (!publicProposal) {
+    return <div className="container mx-auto p-4 pt-16">找不到提案</div>;
+  }
 
-  const proposal = data.proposal as Proposal;
+  const proposal = publicProposal as Proposal;
   return (
     <ProposalDetailContent
       proposal={proposal}
@@ -68,6 +74,13 @@ export const ProposalDetailContent = ({
 }) => {
   const ShowLastYearData = false;
   const isDesktop = useMediaQuery("(min-width: 768px)");
+  proposal = {
+    ...proposal,
+    historicalParentProposals: publishedRelation(
+      proposal.historicalParentProposals
+    ),
+    mergedParentProposals: publishedRelation(proposal.mergedParentProposals),
+  };
 
   // Transform data for rendering
   const timelineData = meetingsToTimeline(

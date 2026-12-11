@@ -2610,7 +2610,7 @@ export type GetProposalByIdQueryVariables = Exact<{
 }>;
 
 
-export type GetProposalByIdQuery = { __typename?: 'Query', proposal?: { __typename?: 'Proposal', id: string, description?: string | null, reason?: string | null, publishStatus?: string | null, result?: string | null, freezeAmount?: number | null, reductionAmount?: number | null, cost?: number | null, budgetImageUrls?: any | null, budgetImageUrl?: string | null, proposalTypes?: Array<ProposalProposalTypeType> | null, recognitionAnswer?: string | null, unfreezeStatus?: string | null, unfreezeReport?: string | null, react_angry?: number | null, react_disappoint?: number | null, react_good?: number | null, react_whatever?: number | null, historicalParentProposals?: { __typename?: 'Proposal', id: string } | null, mergedParentProposals?: { __typename?: 'Proposal', id: string, proposers?: Array<{ __typename?: 'People', id: string, name?: string | null }> | null } | null, historicalProposals?: Array<{ __typename?: 'Proposal', id: string, meetings?: Array<{ __typename?: 'Meeting', id: string }> | null, proposers?: Array<{ __typename?: 'People', id: string, name?: string | null }> | null }> | null, government?: { __typename?: 'Government', id: string, name?: string | null, category?: string | null, description?: string | null } | null, budget?: { __typename?: 'Budget', id: string, projectName?: string | null, projectDescription?: string | null, budgetAmount?: number | null, budgetUrl?: string | null, lastYearSettlement?: number | null, year?: number | null, type?: string | null, majorCategory?: string | null, mediumCategory?: string | null, minorCategory?: string | null, description?: string | null } | null, proposers?: Array<{ __typename?: 'People', id: string, name?: string | null, type?: string | null, description?: string | null }> | null, coSigners?: Array<{ __typename?: 'People', id: string, name?: string | null, type?: string | null }> | null, meetings?: Array<{ __typename?: 'Meeting', id: string, displayName?: string | null, meetingDate?: any | null, description?: string | null, location?: string | null, meetingRecordUrl?: string | null, type?: string | null, committee?: Array<{ __typename?: 'Committee', displayName?: string | null, name?: string | null, endDate?: any | null, startDate?: any | null }> | null }> | null, unfreezeHistory?: Array<{ __typename?: 'Meeting', id: string, displayName?: string | null, meetingDate?: any | null, description?: string | null, location?: string | null, meetingRecordUrl?: string | null, type?: string | null, committee?: Array<{ __typename?: 'Committee', displayName?: string | null, name?: string | null, endDate?: any | null, startDate?: any | null }> | null }> | null, mergedProposals?: Array<{ __typename?: 'Proposal', id: string, proposers?: Array<{ __typename?: 'People', id: string, name?: string | null }> | null }> | null } | null };
+export type GetProposalByIdQuery = { __typename?: 'Query', proposals?: Array<{ __typename?: 'Proposal', id: string, description?: string | null, reason?: string | null, publishStatus?: string | null, result?: string | null, freezeAmount?: number | null, reductionAmount?: number | null, cost?: number | null, budgetImageUrls?: any | null, budgetImageUrl?: string | null, proposalTypes?: Array<ProposalProposalTypeType> | null, recognitionAnswer?: string | null, unfreezeStatus?: string | null, unfreezeReport?: string | null, react_angry?: number | null, react_disappoint?: number | null, react_good?: number | null, react_whatever?: number | null, historicalParentProposals?: { __typename?: 'Proposal', id: string, publishStatus?: string | null } | null, mergedParentProposals?: { __typename?: 'Proposal', id: string, publishStatus?: string | null, proposers?: Array<{ __typename?: 'People', id: string, name?: string | null }> | null } | null, government?: { __typename?: 'Government', id: string, name?: string | null, category?: string | null, description?: string | null } | null, budget?: { __typename?: 'Budget', id: string, projectName?: string | null, projectDescription?: string | null, budgetAmount?: number | null, budgetUrl?: string | null, lastYearSettlement?: number | null, year?: number | null, type?: string | null, majorCategory?: string | null, mediumCategory?: string | null, minorCategory?: string | null, description?: string | null } | null, proposers?: Array<{ __typename?: 'People', id: string, name?: string | null, type?: string | null, description?: string | null }> | null, coSigners?: Array<{ __typename?: 'People', id: string, name?: string | null, type?: string | null }> | null, meetings?: Array<{ __typename?: 'Meeting', id: string, displayName?: string | null, meetingDate?: any | null, description?: string | null, location?: string | null, meetingRecordUrl?: string | null, type?: string | null, committee?: Array<{ __typename?: 'Committee', displayName?: string | null, name?: string | null, endDate?: any | null, startDate?: any | null }> | null }> | null, unfreezeHistory?: Array<{ __typename?: 'Meeting', id: string, displayName?: string | null, meetingDate?: any | null, description?: string | null, location?: string | null, meetingRecordUrl?: string | null, type?: string | null, committee?: Array<{ __typename?: 'Committee', displayName?: string | null, name?: string | null, endDate?: any | null, startDate?: any | null }> | null }> | null, mergedProposals?: Array<{ __typename?: 'Proposal', id: string, proposers?: Array<{ __typename?: 'People', id: string, name?: string | null }> | null }> | null, historicalProposals?: Array<{ __typename?: 'Proposal', id: string, meetings?: Array<{ __typename?: 'Meeting', id: string }> | null, proposers?: Array<{ __typename?: 'People', id: string, name?: string | null }> | null }> | null }> | null };
 
 export type GetProposalYearsQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -2763,7 +2763,7 @@ export const GetGovernmentsDocument = new TypedDocumentString(`
     `) as unknown as TypedDocumentString<GetGovernmentsQuery, GetGovernmentsQueryVariables>;
 export const GetProposalGovernmentsDocument = new TypedDocumentString(`
     query GetProposalGovernments($where: ProposalWhereInput!) {
-  proposals(where: $where) {
+  proposals(where: {AND: [$where, {publishStatus: {equals: "published"}}]}) {
     government {
       id
       name
@@ -2847,7 +2847,7 @@ export const PeopleDocument = new TypedDocumentString(`
     `) as unknown as TypedDocumentString<PeopleQuery, PeopleQueryVariables>;
 export const GetProposalsOrderedByIdDescDocument = new TypedDocumentString(`
     query GetProposalsOrderedByIdDesc {
-  proposals(orderBy: [{id: desc}]) {
+  proposals(orderBy: [{id: desc}], where: {publishStatus: {equals: "published"}}) {
     id
     description
     reason
@@ -2888,12 +2888,15 @@ export const GetProposalsOrderedByIdDescDocument = new TypedDocumentString(`
       type
     }
   }
-  proposalsCount
+  proposalsCount(where: {publishStatus: {equals: "published"}})
 }
     `) as unknown as TypedDocumentString<GetProposalsOrderedByIdDescQuery, GetProposalsOrderedByIdDescQueryVariables>;
 export const GetProposalByIdDocument = new TypedDocumentString(`
     query GetProposalById($id: ID!) {
-  proposal(where: {id: $id}) {
+  proposals(
+    take: 1
+    where: {id: {equals: $id}, publishStatus: {equals: "published"}}
+  ) {
     id
     description
     reason
@@ -2914,16 +2917,15 @@ export const GetProposalByIdDocument = new TypedDocumentString(`
     react_whatever
     historicalParentProposals {
       id
+      publishStatus
     }
     mergedParentProposals {
       id
+      publishStatus
       proposers {
         id
         name
       }
-    }
-    historicalProposals {
-      id
     }
     government {
       id
@@ -2986,14 +2988,14 @@ export const GetProposalByIdDocument = new TypedDocumentString(`
         startDate
       }
     }
-    mergedProposals {
+    mergedProposals(where: {publishStatus: {equals: "published"}}) {
       id
       proposers {
         id
         name
       }
     }
-    historicalProposals {
+    historicalProposals(where: {publishStatus: {equals: "published"}}) {
       id
       meetings {
         id
@@ -3019,7 +3021,12 @@ export const GetProposalYearsDocument = new TypedDocumentString(`
     `) as unknown as TypedDocumentString<GetProposalYearsQuery, GetProposalYearsQueryVariables>;
 export const GetPaginatedProposalsDocument = new TypedDocumentString(`
     query GetPaginatedProposals($skip: Int!, $take: Int!, $orderBy: [ProposalOrderByInput!]!, $where: ProposalWhereInput!) {
-  proposals(skip: $skip, take: $take, orderBy: $orderBy, where: $where) {
+  proposals(
+    skip: $skip
+    take: $take
+    orderBy: $orderBy
+    where: {AND: [$where, {publishStatus: {equals: "published"}}]}
+  ) {
     id
     description
     year {
@@ -3060,7 +3067,7 @@ export const GetPaginatedProposalsDocument = new TypedDocumentString(`
       name
     }
   }
-  proposalsCount(where: $where)
+  proposalsCount(where: {AND: [$where, {publishStatus: {equals: "published"}}]})
 }
     `) as unknown as TypedDocumentString<GetPaginatedProposalsQuery, GetPaginatedProposalsQueryVariables>;
 export const Update_Proposal_ReactsDocument = new TypedDocumentString(`
@@ -3076,7 +3083,7 @@ export const Update_Proposal_ReactsDocument = new TypedDocumentString(`
     `) as unknown as TypedDocumentString<Update_Proposal_ReactsMutation, Update_Proposal_ReactsMutationVariables>;
 export const GetVisualizationProposalsDocument = new TypedDocumentString(`
     query GetVisualizationProposals($where: ProposalWhereInput!) {
-  proposals(where: $where) {
+  proposals(where: {AND: [$where, {publishStatus: {equals: "published"}}]}) {
     ...VisualizationProposalWithContext
   }
 }

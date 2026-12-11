@@ -2,7 +2,10 @@ import { graphql } from "~/graphql";
 
 export const GET_PROPOSALS_QUERY = graphql(`
   query GetProposalsOrderedByIdDesc {
-    proposals(orderBy: [{ id: desc }]) {
+    proposals(
+      orderBy: [{ id: desc }]
+      where: { publishStatus: { equals: "published" } }
+    ) {
       id
       description
       reason
@@ -43,13 +46,16 @@ export const GET_PROPOSALS_QUERY = graphql(`
         type
       }
     }
-    proposalsCount
+    proposalsCount(where: { publishStatus: { equals: "published" } })
   }
 `);
 
 export const GET_PROPOSAL_BY_ID_QUERY = graphql(`
   query GetProposalById($id: ID!) {
-    proposal(where: { id: $id }) {
+    proposals(
+      take: 1
+      where: { id: { equals: $id }, publishStatus: { equals: "published" } }
+    ) {
       id
       description
       reason
@@ -70,16 +76,15 @@ export const GET_PROPOSAL_BY_ID_QUERY = graphql(`
       react_whatever
       historicalParentProposals {
         id
+        publishStatus
       }
       mergedParentProposals {
         id
+        publishStatus
         proposers {
           id
           name
         }
-      }
-      historicalProposals {
-        id
       }
       government {
         id
@@ -142,14 +147,14 @@ export const GET_PROPOSAL_BY_ID_QUERY = graphql(`
           startDate
         }
       }
-      mergedProposals {
+      mergedProposals(where: { publishStatus: { equals: "published" } }) {
         id
         proposers {
           id
           name
         }
       }
-      historicalProposals {
+      historicalProposals(where: { publishStatus: { equals: "published" } }) {
         id
         meetings {
           id
@@ -233,7 +238,12 @@ export const GET_PAGINATED_PROPOSALS_QUERY = graphql(`
     $orderBy: [ProposalOrderByInput!]!
     $where: ProposalWhereInput!
   ) {
-    proposals(skip: $skip, take: $take, orderBy: $orderBy, where: $where) {
+    proposals(
+      skip: $skip
+      take: $take
+      orderBy: $orderBy
+      where: { AND: [$where, { publishStatus: { equals: "published" } }] }
+    ) {
       id
       description
       year {
@@ -274,7 +284,9 @@ export const GET_PAGINATED_PROPOSALS_QUERY = graphql(`
         name
       }
     }
-    proposalsCount(where: $where)
+    proposalsCount(
+      where: { AND: [$where, { publishStatus: { equals: "published" } }] }
+    )
   }
 `);
 
