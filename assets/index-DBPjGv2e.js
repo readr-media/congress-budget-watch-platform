@@ -1,1 +1,0 @@
-import{j as d,m as j}from"./index-BKEfAr7D.js";import"./jsx-runtime-B_oxyfob.js";import"./gql-DfHhFH3c.js";import"./image-ChiK0ys5.js";import"./progress-D-VVR6EB.js";import"./proposal-budget-amount-CSugGaBi.js";import"./index-Do0v4i0w.js";import"./lodash-BthfCEZz.js";import"./helpers-B37bPa6p.js";export{d as default,j as meta};
