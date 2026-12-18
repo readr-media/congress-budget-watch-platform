@@ -22,6 +22,7 @@ type VisualizationProposal = {
   id: VisualizationProposalBaseFragment["id"];
   freezeAmount: VisualizationProposalBaseFragment["freezeAmount"];
   reductionAmount: VisualizationProposalBaseFragment["reductionAmount"];
+  isTotalReduction?: boolean | null;
   proposalTypes: VisualizationProposalBaseFragment["proposalTypes"];
   proposers: VisualizationProposalBaseFragment["proposers"];
   coSigners: VisualizationProposalBaseFragment["coSigners"];
@@ -45,6 +46,7 @@ const extractProposals = (
       id: base.id,
       freezeAmount: base.freezeAmount,
       reductionAmount: base.reductionAmount,
+      isTotalReduction: base.isTotalReduction,
       proposalTypes: base.proposalTypes,
       proposers: base.proposers,
       coSigners: base.coSigners,
@@ -97,6 +99,7 @@ export type NodeDatum = {
   proposerKey?: string; // 立委識別值（含無 ID 的情況）
   isFrozen?: boolean;
   proposalType?: ProposalVisualizationType;
+  totalReductions?: Array<{ id: string; amount: number | null }>;
   children?: NodeDatum[];
 };
 
@@ -165,7 +168,7 @@ const buildNodeLabel = (...parts: Array<string | null | undefined>) =>
 export const transformToCirclePackData = (
   data: GetVisualizationProposalsQuery
 ): NodeDatum => {
-  const proposals = extractProposals(data);
+  const proposals = extractProposals(data).filter(p => !p.isTotalReduction);
   const children = proposals
     .map<NodeDatum | null>((proposal) => {
       const { id, proposers, freezeAmount, reductionAmount } = proposal;
@@ -213,7 +216,7 @@ export const transformToGroupedByLegislatorData = (
   data: GetVisualizationProposalsQuery,
   mode: VisualizationMode = "amount"
 ): VisualizationGroupedData => {
-  const proposals = extractProposals(data);
+  const proposals = extractProposals(data).filter(p => !p.isTotalReduction);
   const proposerEntries = proposals.flatMap((proposal) => {
     const proposers = proposal.proposers?.length
       ? proposal.proposers
@@ -374,7 +377,7 @@ export const transformToGroupedSessionData = (
   data: GetVisualizationProposalsQuery,
   mode: "amount" | "count" = "amount"
 ): NodeDatum[] => {
-  const proposals = extractProposals(data);
+  const proposals = extractProposals(data).filter(p => !p.isTotalReduction);
 
   if (proposals.length === 0) return [];
 
@@ -501,6 +504,9 @@ export const transformToGroupedSessionData = (
     result.push({
       id: `session-${year}`,
       name: `${year}年度`,
+      totalReductions: extractProposals(data)
+        .filter(p => p.isTotalReduction && String(p.year?.year) === String(year))
+        .map(p => ({ id: p.id, amount: p.reductionAmount ?? null })),
       children: categoryNodes,
     });
   });
@@ -519,7 +525,7 @@ export const transformToCategorizedData = (
   data: GetVisualizationProposalsQuery,
   mode: "amount" | "count"
 ): Record<string, NodeDatum> => {
-  const proposals = extractProposals(data);
+  const proposals = extractProposals(data).filter(p => !p.isTotalReduction);
 
   // 依 mode 決定是否過濾提案
   const proposalsToProcess =

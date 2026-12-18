@@ -906,6 +906,7 @@ type Proposal {
   historicalProposals(cursor: ProposalWhereUniqueInput, orderBy: [ProposalOrderByInput!]! = [], skip: Int! = 0, take: Int, where: ProposalWhereInput! = {}): [Proposal!]
   historicalProposalsCount(where: ProposalWhereInput! = {}): Int
   id: ID!
+  isTotalReduction: Boolean
   meetings(cursor: MeetingWhereUniqueInput, orderBy: [MeetingOrderByInput!]! = [], skip: Int! = 0, take: Int, where: MeetingWhereInput! = {}): [Meeting!]
   meetingsCount(where: MeetingWhereInput! = {}): Int
   mergedParentProposals: Proposal
@@ -942,6 +943,7 @@ input ProposalCreateInput {
   government: GovernmentRelateToOneForCreateInput
   historicalParentProposals: ProposalRelateToOneForCreateInput
   historicalProposals: ProposalRelateToManyForCreateInput
+  isTotalReduction: Boolean
   meetings: MeetingRelateToManyForCreateInput
   mergedParentProposals: ProposalRelateToOneForCreateInput
   mergedProposals: ProposalRelateToManyForCreateInput
@@ -1087,6 +1089,7 @@ input ProposalOrderByInput {
   description: OrderDirection
   freezeAmount: OrderDirection
   id: OrderDirection
+  isTotalReduction: OrderDirection
   publishStatus: OrderDirection
   react_angry: OrderDirection
   react_disappoint: OrderDirection
@@ -1146,6 +1149,7 @@ input ProposalUpdateInput {
   government: GovernmentRelateToOneForUpdateInput
   historicalParentProposals: ProposalRelateToOneForUpdateInput
   historicalProposals: ProposalRelateToManyForUpdateInput
+  isTotalReduction: Boolean
   meetings: MeetingRelateToManyForUpdateInput
   mergedParentProposals: ProposalRelateToOneForUpdateInput
   mergedProposals: ProposalRelateToManyForUpdateInput
@@ -1182,6 +1186,7 @@ input ProposalWhereInput {
   historicalParentProposals: ProposalWhereInput
   historicalProposals: ProposalManyRelationFilter
   id: IDFilter
+  isTotalReduction: BooleanFilter
   meetings: MeetingManyRelationFilter
   mergedParentProposals: ProposalWhereInput
   mergedProposals: ProposalManyRelationFilter

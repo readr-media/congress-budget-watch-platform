@@ -274,7 +274,7 @@ export const useCirclePackChart = ({
 
     const hierarchy = buildHierarchy(data, widthValue, heightValue, paddingAccessor);
     const isMobile = widthValue < MOBILE_BREAKPOINT;
-    const focusNode = (isMobile && findLargestChild(hierarchy)) || hierarchy;
+    const focusNode = (!data.totalReductions?.length && isMobile && findLargestChild(hierarchy)) || hierarchy;
     const totalNodes = hierarchy.descendants().length;
     const disableAnimations =
       totalNodes > ANIMATION_CONFIG.thresholds.disableAnimationsAfter;
@@ -328,7 +328,7 @@ export const useCirclePackChart = ({
 
     const nodesData: d3.HierarchyCircularNode<NodeDatum>[] = root
       .descendants()
-      .slice(1) as d3.HierarchyCircularNode<NodeDatum>[];
+      .filter(node => node.depth > 0 || node.data.totalReductions?.length) as d3.HierarchyCircularNode<NodeDatum>[];
 
     const getRenderedCoords = (node: d3.HierarchyCircularNode<NodeDatum>): { x: number; y: number } => {
       const override = randomizedSmallNodePositions.get(node.data.id);
@@ -378,7 +378,7 @@ export const useCirclePackChart = ({
       .append("circle")
       .attr("class", "node-base-circle")
       .attr("r", (d) => d.r)
-      .attr("fill", (d) => d.data.color ?? (d.children ? color(d.depth) : "white"))
+      .attr("fill", (d) => d.data.totalReductions?.length ? "#fffbeb" : d.data.color ?? (d.children ? color(d.depth) : "white"))
       .attr("stroke", (d) => getNodeStrokeStyle(d).stroke)
       .attr("stroke-width", (d) => getNodeStrokeStyle(d).strokeWidth)
       .attr("stroke-dasharray", (d) => getNodeStrokeStyle(d).strokeDasharray);
@@ -503,7 +503,7 @@ export const useCirclePackChart = ({
 
       node
         .selectAll<SVGCircleElement, d3.HierarchyCircularNode<NodeDatum>>(".node-base-circle")
-        .attr("r", (d) => d.r * k)
+        .attr("r", (d) => Math.max(0, d.r * k - (d.data.totalReductions?.length ? 3 : 0)))
         .attr("stroke", (d) => getNodeStrokeStyle(d).stroke)
         .attr("stroke-width", (d) => getNodeStrokeStyle(d).strokeWidth)
         .attr("stroke-dasharray", (d) => getNodeStrokeStyle(d).strokeDasharray);

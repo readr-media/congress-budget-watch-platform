@@ -1,4 +1,5 @@
 type SummaryProposal = {
+  isTotalReduction?: boolean | null;
   freezeAmount?: number | null;
   reductionAmount?: number | null;
   proposalTypes?: readonly string[] | null;
@@ -27,24 +28,26 @@ export function summarizeProposals(
         )
       )
     : proposals;
-  return selected.reduce<SummaryTotals>(
-    (summary, proposal) => ({
-      reductionAmount:
-        summary.reductionAmount + (proposal.reductionAmount ?? 0),
-      freezeAmount: summary.freezeAmount + (proposal.freezeAmount ?? 0),
-      reductionCount:
-        summary.reductionCount + (proposal.reductionAmount ? 1 : 0),
-      freezeCount: summary.freezeCount + (proposal.freezeAmount ? 1 : 0),
-      otherCount:
-        summary.otherCount +
-        (proposal.proposalTypes?.includes("other") ? 1 : 0),
-    }),
-    {
-      reductionAmount: 0,
-      freezeAmount: 0,
-      reductionCount: 0,
-      freezeCount: 0,
-      otherCount: 0,
-    }
-  );
+  return selected
+    .filter((proposal) => !proposal.isTotalReduction)
+    .reduce<SummaryTotals>(
+      (summary, proposal) => ({
+        reductionAmount:
+          summary.reductionAmount + (proposal.reductionAmount ?? 0),
+        freezeAmount: summary.freezeAmount + (proposal.freezeAmount ?? 0),
+        reductionCount:
+          summary.reductionCount + (proposal.reductionAmount ? 1 : 0),
+        freezeCount: summary.freezeCount + (proposal.freezeAmount ? 1 : 0),
+        otherCount:
+          summary.otherCount +
+          (proposal.proposalTypes?.includes("other") ? 1 : 0),
+      }),
+      {
+        reductionAmount: 0,
+        freezeAmount: 0,
+        reductionCount: 0,
+        freezeCount: 0,
+        otherCount: 0,
+      }
+    );
 }

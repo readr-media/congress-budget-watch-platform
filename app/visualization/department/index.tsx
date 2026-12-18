@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import type { GetVisualizationProposalsQuery } from "~/graphql/graphql";
 import {
   formatAmountWithUnit,
+  mapVisualizationProposals,
   GROUP_LABELS,
   transformToCategorizedData,
   type NodeDatum,
@@ -128,8 +129,15 @@ export const DepartmentVisualization = ({
     showSelectedDepartmentChart,
   ]);
 
-  const categories = Object.keys(categorizedData);
-  const highlightChartData = highlightedChartData;
+  const totalReductions = mapVisualizationProposals(data)
+    .filter(proposal => proposal.isTotalReduction)
+    .map(proposal => ({ id: proposal.id, amount: proposal.reductionAmount ?? null }));
+  const displayedData: Record<string, NodeDatum> = totalReductions.length
+    ? { "": { id: "total-reduction-root", name: "root", totalReductions,
+        children: Object.values(categorizedData).flatMap(node => node.children ?? []) } }
+    : categorizedData;
+  const categories = Object.keys(displayedData);
+  const highlightChartData = totalReductions.length ? null : highlightedChartData;
 
   if (categories.length === 0) {
     return (
@@ -160,12 +168,12 @@ export const DepartmentVisualization = ({
           />
         </div>
       )}
-      {Object.entries(categorizedData).map(([category, chartData]) => (
+      {Object.entries(displayedData).map(([category, chartData]) => (
         <div
           key={category}
           className="flex w-full flex-col items-center justify-center gap-y-5 font-bold"
         >
-          {chartData.children && chartData.children.length > 0 && (
+          {(Boolean(chartData.children?.length) || Boolean(chartData.totalReductions?.length)) && (
             <>
               <p className="text-xl">{category}</p>
               <CirclePackChart

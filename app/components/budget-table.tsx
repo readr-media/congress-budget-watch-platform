@@ -12,6 +12,7 @@ const DESKTOP_GRID_COLS =
   "grid-cols-[1.2fr_1fr_1.5fr_1fr_1fr_1fr_2.5fr_1.5fr_1.5fr_1.3fr_1.2fr]";
 
 export type BudgetTableData = {
+  isTotalReduction?: boolean;
   id: string;
   sequence: number;
   department: string;
@@ -58,7 +59,7 @@ const DesktopTableHeader = () => {
       <div className={headerCellClasses}>提案人</div>
       <div className={`${headerCellClasses} flex-col`}>
         提案 <br />
-        <span className="text-[#3e51ff] text-[10px] font-medium leading-tight">
+        <span className="text-[10px] leading-tight font-medium text-[#3e51ff]">
           （解凍最新狀態）
         </span>
       </div>
@@ -139,13 +140,19 @@ const BudgetTableRow = ({ item }: { item: BudgetTableData }) => {
       (liveCounts.react_whatever ?? 0)
     : (item.totalReacts ?? 0);
   return (
-    <div className="flex flex-col md:w-full md:flex-row">
+    <div
+      data-total-reduction={item.isTotalReduction || undefined}
+      className={`flex flex-col md:w-full md:flex-row ${item.isTotalReduction ? "bg-amber-50 ring-2 ring-amber-400" : ""}`}
+    >
       <div className="md:bg-surface-subtle flex items-center justify-start gap-x-2 border-y-2 bg-neutral-400 py-2 md:min-w-16 md:flex-col md:border-y-0 md:py-0">
         <span className="flex items-center font-bold md:flex md:h-[76px] md:border-y-2 md:bg-neutral-400 md:px-4 md:py-5">
           編號
         </span>
         <span className="md:text-md md:bg-surface-subtle font-bold text-[#d18081] md:mt-4">
           {item.id}
+          {item.isTotalReduction && (
+            <span className="ml-2 text-amber-950">總刪減案</span>
+          )}
         </span>
         <NavLink
           to={`/budget/${item.id}`}
@@ -168,7 +175,7 @@ const BudgetTableRow = ({ item }: { item: BudgetTableData }) => {
       <div className="grid grid-cols-[1fr_1fr_2fr_2fr] grid-rows-[76px] justify-items-center text-center">
         <p className="flex size-full flex-col items-center justify-center border-b-2 bg-white px-2 py-3.5 font-bold md:border-y-2 md:bg-neutral-400 md:p-0">
           提案
-          <span className="text-[#3e51ff] text-[10px] font-medium leading-tight">
+          <span className="text-[10px] leading-tight font-medium text-[#3e51ff]">
             （解凍最新狀態）
           </span>
         </p>
@@ -260,6 +267,9 @@ const DesktopTableRow = ({ item }: { item: BudgetTableData }) => {
           className="text-[#d18081] hover:underline"
         >
           {item.id}
+          {item.isTotalReduction && (
+            <span className="ml-2 text-amber-950">總刪減案</span>
+          )}
         </NavLink>
         {/* NOTE: survey why the brand-primary cannot display correctly  */}
         <NavLink to={`/budget/${item.id}`} className="text-xs text-[#3e51ff]">
@@ -354,7 +364,20 @@ const BudgetTable = ({ data, isDesktop, className = "" }: BudgetTableProps) => {
     return (
       <div className={`${className} space-y-10 md:pb-10`}>
         {data.map((item) => (
-          <div key={item.id}>
+          <div
+            key={item.id}
+            data-total-reduction={item.isTotalReduction || undefined}
+            className={
+              item.isTotalReduction
+                ? "bg-amber-50 ring-2 ring-amber-400"
+                : undefined
+            }
+          >
+            {item.isTotalReduction && (
+              <p className="bg-amber-200 px-4 py-2 font-bold text-amber-950">
+                總刪減案｜整體總額，不與各案重複加總
+              </p>
+            )}
             <DesktopTableHeader />
             <div className={`grid ${DESKTOP_GRID_COLS}`}>
               <DesktopTableRow item={item} />

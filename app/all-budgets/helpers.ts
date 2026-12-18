@@ -231,6 +231,7 @@ export function proposalToBudgetTableData(
 ): BudgetTableData {
   const spec = {
     id: prop("id"),
+    isTotalReduction: (p: ProposalInput) => p.isTotalReduction === true,
     sequence: () => 0,
     department: flow(get("government.name"), defaultTo("部會")),
     date: (p: ProposalInput) => getLatestMeetingDate(p.meetings), // 重新使用 getLatestMeetingDate

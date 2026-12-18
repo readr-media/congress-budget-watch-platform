@@ -25,6 +25,9 @@ export const getNodeStrokeStyle = (
   options?: { hovered?: boolean }
 ): StrokeStyle => {
   const hovered = Boolean(options?.hovered);
+  if (node.data.totalReductions?.length) {
+    return { stroke: "#b45309", strokeWidth: 3, strokeDasharray: "none" };
+  }
   if (node.data.proposalType === "main-resolution") {
     return {
       stroke: MAIN_RESOLUTION_STROKE_COLOR,

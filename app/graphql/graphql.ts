@@ -1444,6 +1444,7 @@ export type Proposal = {
   historicalProposals?: Maybe<Array<Proposal>>;
   historicalProposalsCount?: Maybe<Scalars['Int']['output']>;
   id: Scalars['ID']['output'];
+  isTotalReduction?: Maybe<Scalars['Boolean']['output']>;
   meetings?: Maybe<Array<Meeting>>;
   meetingsCount?: Maybe<Scalars['Int']['output']>;
   mergedParentProposals?: Maybe<Proposal>;
@@ -1578,6 +1579,7 @@ export type ProposalCreateInput = {
   government?: InputMaybe<GovernmentRelateToOneForCreateInput>;
   historicalParentProposals?: InputMaybe<ProposalRelateToOneForCreateInput>;
   historicalProposals?: InputMaybe<ProposalRelateToManyForCreateInput>;
+  isTotalReduction?: InputMaybe<Scalars['Boolean']['input']>;
   meetings?: InputMaybe<MeetingRelateToManyForCreateInput>;
   mergedParentProposals?: InputMaybe<ProposalRelateToOneForCreateInput>;
   mergedProposals?: InputMaybe<ProposalRelateToManyForCreateInput>;
@@ -1738,6 +1740,7 @@ export type ProposalOrderByInput = {
   description?: InputMaybe<OrderDirection>;
   freezeAmount?: InputMaybe<OrderDirection>;
   id?: InputMaybe<OrderDirection>;
+  isTotalReduction?: InputMaybe<OrderDirection>;
   publishStatus?: InputMaybe<OrderDirection>;
   react_angry?: InputMaybe<OrderDirection>;
   react_disappoint?: InputMaybe<OrderDirection>;
@@ -1797,6 +1800,7 @@ export type ProposalUpdateInput = {
   government?: InputMaybe<GovernmentRelateToOneForUpdateInput>;
   historicalParentProposals?: InputMaybe<ProposalRelateToOneForUpdateInput>;
   historicalProposals?: InputMaybe<ProposalRelateToManyForUpdateInput>;
+  isTotalReduction?: InputMaybe<Scalars['Boolean']['input']>;
   meetings?: InputMaybe<MeetingRelateToManyForUpdateInput>;
   mergedParentProposals?: InputMaybe<ProposalRelateToOneForUpdateInput>;
   mergedProposals?: InputMaybe<ProposalRelateToManyForUpdateInput>;
@@ -1833,6 +1837,7 @@ export type ProposalWhereInput = {
   historicalParentProposals?: InputMaybe<ProposalWhereInput>;
   historicalProposals?: InputMaybe<ProposalManyRelationFilter>;
   id?: InputMaybe<IdFilter>;
+  isTotalReduction?: InputMaybe<BooleanFilter>;
   meetings?: InputMaybe<MeetingManyRelationFilter>;
   mergedParentProposals?: InputMaybe<ProposalWhereInput>;
   mergedProposals?: InputMaybe<ProposalManyRelationFilter>;
@@ -2603,14 +2608,14 @@ export type PeopleQuery = { __typename?: 'Query', people?: { __typename?: 'Peopl
 export type GetProposalsOrderedByIdDescQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type GetProposalsOrderedByIdDescQuery = { __typename?: 'Query', proposalsCount?: number | null, proposals?: Array<{ __typename?: 'Proposal', id: string, description?: string | null, reason?: string | null, publishStatus?: string | null, result?: string | null, freezeAmount?: number | null, reductionAmount?: number | null, cost?: number | null, budgetImageUrl?: string | null, proposalTypes?: Array<ProposalProposalTypeType> | null, recognitionAnswer?: string | null, unfreezeStatus?: string | null, government?: { __typename?: 'Government', id: string, name?: string | null, category?: string | null, description?: string | null } | null, budget?: { __typename?: 'Budget', id: string, projectName?: string | null, budgetAmount?: number | null, year?: number | null, type?: string | null, majorCategory?: string | null, mediumCategory?: string | null, minorCategory?: string | null } | null, proposers?: Array<{ __typename?: 'People', id: string, name?: string | null, type?: string | null, description?: string | null }> | null, coSigners?: Array<{ __typename?: 'People', id: string, name?: string | null, type?: string | null }> | null }> | null };
+export type GetProposalsOrderedByIdDescQuery = { __typename?: 'Query', proposalsCount?: number | null, proposals?: Array<{ __typename?: 'Proposal', id: string, description?: string | null, reason?: string | null, publishStatus?: string | null, result?: string | null, freezeAmount?: number | null, reductionAmount?: number | null, isTotalReduction?: boolean | null, cost?: number | null, budgetImageUrl?: string | null, proposalTypes?: Array<ProposalProposalTypeType> | null, recognitionAnswer?: string | null, unfreezeStatus?: string | null, government?: { __typename?: 'Government', id: string, name?: string | null, category?: string | null, description?: string | null } | null, budget?: { __typename?: 'Budget', id: string, projectName?: string | null, budgetAmount?: number | null, year?: number | null, type?: string | null, majorCategory?: string | null, mediumCategory?: string | null, minorCategory?: string | null } | null, proposers?: Array<{ __typename?: 'People', id: string, name?: string | null, type?: string | null, description?: string | null }> | null, coSigners?: Array<{ __typename?: 'People', id: string, name?: string | null, type?: string | null }> | null }> | null };
 
 export type GetProposalByIdQueryVariables = Exact<{
   id: Scalars['ID']['input'];
 }>;
 
 
-export type GetProposalByIdQuery = { __typename?: 'Query', proposals?: Array<{ __typename?: 'Proposal', id: string, description?: string | null, reason?: string | null, publishStatus?: string | null, result?: string | null, freezeAmount?: number | null, reductionAmount?: number | null, cost?: number | null, budgetImageUrls?: any | null, budgetImageUrl?: string | null, proposalTypes?: Array<ProposalProposalTypeType> | null, recognitionAnswer?: string | null, unfreezeStatus?: string | null, unfreezeReport?: string | null, react_angry?: number | null, react_disappoint?: number | null, react_good?: number | null, react_whatever?: number | null, historicalParentProposals?: { __typename?: 'Proposal', id: string, publishStatus?: string | null } | null, mergedParentProposals?: { __typename?: 'Proposal', id: string, publishStatus?: string | null, proposers?: Array<{ __typename?: 'People', id: string, name?: string | null }> | null } | null, government?: { __typename?: 'Government', id: string, name?: string | null, category?: string | null, description?: string | null } | null, budget?: { __typename?: 'Budget', id: string, projectName?: string | null, projectDescription?: string | null, budgetAmount?: number | null, budgetUrl?: string | null, lastYearSettlement?: number | null, year?: number | null, type?: string | null, majorCategory?: string | null, mediumCategory?: string | null, minorCategory?: string | null, description?: string | null } | null, proposers?: Array<{ __typename?: 'People', id: string, name?: string | null, type?: string | null, description?: string | null }> | null, coSigners?: Array<{ __typename?: 'People', id: string, name?: string | null, type?: string | null }> | null, meetings?: Array<{ __typename?: 'Meeting', id: string, displayName?: string | null, meetingDate?: any | null, description?: string | null, location?: string | null, meetingRecordUrl?: string | null, type?: string | null, committee?: Array<{ __typename?: 'Committee', displayName?: string | null, name?: string | null, endDate?: any | null, startDate?: any | null }> | null }> | null, unfreezeHistory?: Array<{ __typename?: 'Meeting', id: string, displayName?: string | null, meetingDate?: any | null, description?: string | null, location?: string | null, meetingRecordUrl?: string | null, type?: string | null, committee?: Array<{ __typename?: 'Committee', displayName?: string | null, name?: string | null, endDate?: any | null, startDate?: any | null }> | null }> | null, mergedProposals?: Array<{ __typename?: 'Proposal', id: string, proposers?: Array<{ __typename?: 'People', id: string, name?: string | null }> | null }> | null, historicalProposals?: Array<{ __typename?: 'Proposal', id: string, meetings?: Array<{ __typename?: 'Meeting', id: string }> | null, proposers?: Array<{ __typename?: 'People', id: string, name?: string | null }> | null }> | null }> | null };
+export type GetProposalByIdQuery = { __typename?: 'Query', proposals?: Array<{ __typename?: 'Proposal', id: string, description?: string | null, reason?: string | null, publishStatus?: string | null, result?: string | null, freezeAmount?: number | null, reductionAmount?: number | null, isTotalReduction?: boolean | null, cost?: number | null, budgetImageUrls?: any | null, budgetImageUrl?: string | null, proposalTypes?: Array<ProposalProposalTypeType> | null, recognitionAnswer?: string | null, unfreezeStatus?: string | null, unfreezeReport?: string | null, react_angry?: number | null, react_disappoint?: number | null, react_good?: number | null, react_whatever?: number | null, historicalParentProposals?: { __typename?: 'Proposal', id: string, publishStatus?: string | null } | null, mergedParentProposals?: { __typename?: 'Proposal', id: string, publishStatus?: string | null, proposers?: Array<{ __typename?: 'People', id: string, name?: string | null }> | null } | null, government?: { __typename?: 'Government', id: string, name?: string | null, category?: string | null, description?: string | null } | null, budget?: { __typename?: 'Budget', id: string, projectName?: string | null, projectDescription?: string | null, budgetAmount?: number | null, budgetUrl?: string | null, lastYearSettlement?: number | null, year?: number | null, type?: string | null, majorCategory?: string | null, mediumCategory?: string | null, minorCategory?: string | null, description?: string | null } | null, proposers?: Array<{ __typename?: 'People', id: string, name?: string | null, type?: string | null, description?: string | null }> | null, coSigners?: Array<{ __typename?: 'People', id: string, name?: string | null, type?: string | null }> | null, meetings?: Array<{ __typename?: 'Meeting', id: string, displayName?: string | null, meetingDate?: any | null, description?: string | null, location?: string | null, meetingRecordUrl?: string | null, type?: string | null, committee?: Array<{ __typename?: 'Committee', displayName?: string | null, name?: string | null, endDate?: any | null, startDate?: any | null }> | null }> | null, unfreezeHistory?: Array<{ __typename?: 'Meeting', id: string, displayName?: string | null, meetingDate?: any | null, description?: string | null, location?: string | null, meetingRecordUrl?: string | null, type?: string | null, committee?: Array<{ __typename?: 'Committee', displayName?: string | null, name?: string | null, endDate?: any | null, startDate?: any | null }> | null }> | null, mergedProposals?: Array<{ __typename?: 'Proposal', id: string, proposers?: Array<{ __typename?: 'People', id: string, name?: string | null }> | null }> | null, historicalProposals?: Array<{ __typename?: 'Proposal', id: string, meetings?: Array<{ __typename?: 'Meeting', id: string }> | null, proposers?: Array<{ __typename?: 'People', id: string, name?: string | null }> | null }> | null }> | null };
 
 export type GetProposalYearsQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -2625,7 +2630,7 @@ export type GetPaginatedProposalsQueryVariables = Exact<{
 }>;
 
 
-export type GetPaginatedProposalsQuery = { __typename?: 'Query', proposalsCount?: number | null, proposals?: Array<{ __typename?: 'Proposal', id: string, description?: string | null, unfreezeStatus?: string | null, reason?: string | null, result?: string | null, freezeAmount?: number | null, reductionAmount?: number | null, cost?: number | null, proposalTypes?: Array<ProposalProposalTypeType> | null, react_angry?: number | null, react_disappoint?: number | null, react_good?: number | null, react_whatever?: number | null, year?: { __typename?: 'BudgetYear', id: string, year?: number | null } | null, meetings?: Array<{ __typename?: 'Meeting', id: string, type?: string | null, committee?: Array<{ __typename?: 'Committee', displayName?: string | null, name?: string | null, endDate?: any | null, startDate?: any | null }> | null }> | null, government?: { __typename?: 'Government', id: string, name?: string | null } | null, budget?: { __typename?: 'Budget', id: string, budgetAmount?: number | null } | null, proposers?: Array<{ __typename?: 'People', id: string, name?: string | null }> | null }> | null };
+export type GetPaginatedProposalsQuery = { __typename?: 'Query', proposalsCount?: number | null, proposals?: Array<{ __typename?: 'Proposal', id: string, description?: string | null, unfreezeStatus?: string | null, reason?: string | null, result?: string | null, freezeAmount?: number | null, reductionAmount?: number | null, isTotalReduction?: boolean | null, cost?: number | null, proposalTypes?: Array<ProposalProposalTypeType> | null, react_angry?: number | null, react_disappoint?: number | null, react_good?: number | null, react_whatever?: number | null, year?: { __typename?: 'BudgetYear', id: string, year?: number | null } | null, meetings?: Array<{ __typename?: 'Meeting', id: string, type?: string | null, committee?: Array<{ __typename?: 'Committee', displayName?: string | null, name?: string | null, endDate?: any | null, startDate?: any | null }> | null }> | null, government?: { __typename?: 'Government', id: string, name?: string | null } | null, budget?: { __typename?: 'Budget', id: string, budgetAmount?: number | null } | null, proposers?: Array<{ __typename?: 'People', id: string, name?: string | null }> | null }> | null };
 
 export type Update_Proposal_ReactsMutationVariables = Exact<{
   where: ProposalWhereUniqueInput;
@@ -2650,7 +2655,7 @@ export type VisualizationProposalWithContextFragment = (
   & { ' $fragmentRefs'?: { 'VisualizationProposalBaseFragment': VisualizationProposalBaseFragment } }
 ) & { ' $fragmentName'?: 'VisualizationProposalWithContextFragment' };
 
-export type VisualizationProposalBaseFragment = { __typename?: 'Proposal', id: string, freezeAmount?: number | null, reductionAmount?: number | null, proposalTypes?: Array<ProposalProposalTypeType> | null, coSigners?: Array<{ __typename?: 'People', id: string, name?: string | null }> | null, proposers?: Array<{ __typename?: 'People', id: string, name?: string | null, party?: { __typename?: 'Party', name?: string | null, color?: string | null } | null }> | null } & { ' $fragmentName'?: 'VisualizationProposalBaseFragment' };
+export type VisualizationProposalBaseFragment = { __typename?: 'Proposal', id: string, freezeAmount?: number | null, reductionAmount?: number | null, isTotalReduction?: boolean | null, proposalTypes?: Array<ProposalProposalTypeType> | null, coSigners?: Array<{ __typename?: 'People', id: string, name?: string | null }> | null, proposers?: Array<{ __typename?: 'People', id: string, name?: string | null, party?: { __typename?: 'Party', name?: string | null, color?: string | null } | null }> | null } & { ' $fragmentName'?: 'VisualizationProposalBaseFragment' };
 
 export class TypedDocumentString<TResult, TVariables>
   extends String
@@ -2675,6 +2680,7 @@ export const VisualizationProposalBaseFragmentDoc = new TypedDocumentString(`
   id
   freezeAmount
   reductionAmount
+  isTotalReduction
   proposalTypes
   coSigners {
     id
@@ -2705,6 +2711,7 @@ export const VisualizationProposalWithContextFragmentDoc = new TypedDocumentStri
   id
   freezeAmount
   reductionAmount
+  isTotalReduction
   proposalTypes
   coSigners {
     id
@@ -2863,6 +2870,7 @@ export const GetProposalsOrderedByIdDescDocument = new TypedDocumentString(`
     result
     freezeAmount
     reductionAmount
+    isTotalReduction
     cost
     budgetImageUrl
     proposalTypes
@@ -2912,6 +2920,7 @@ export const GetProposalByIdDocument = new TypedDocumentString(`
     result
     freezeAmount
     reductionAmount
+    isTotalReduction
     cost
     budgetImageUrls
     budgetImageUrl
@@ -3056,6 +3065,7 @@ export const GetPaginatedProposalsDocument = new TypedDocumentString(`
     result
     freezeAmount
     reductionAmount
+    isTotalReduction
     cost
     proposalTypes
     react_angry
@@ -3111,6 +3121,7 @@ fragment VisualizationProposalBase on Proposal {
   id
   freezeAmount
   reductionAmount
+  isTotalReduction
   proposalTypes
   coSigners {
     id

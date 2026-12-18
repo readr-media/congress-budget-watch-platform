@@ -33,6 +33,7 @@ export const GET_VISUALIZATION_PROPOSALS_QUERY = graphql(`
     id
     freezeAmount
     reductionAmount
+    isTotalReduction
     proposalTypes
     coSigners {
       id

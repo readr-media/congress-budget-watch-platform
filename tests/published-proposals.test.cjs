@@ -175,19 +175,62 @@ test("visualization, department options and the non-paginated list exclude draft
 });
 
 require.extensions[".ts"] = (module, filename) => {
-  const output = ts.transpileModule(fs.readFileSync(filename, "utf8"), {
-    compilerOptions: {
-      module: ts.ModuleKind.CommonJS,
-      target: ts.ScriptTarget.ES2022,
-    },
-    fileName: filename,
-  });
+  const output = ts.transpileModule(
+    fs
+      .readFileSync(filename, "utf8")
+      .replace(/(["'])~\//g, "$1" + require("node:path").resolve("app") + "/"),
+    {
+      compilerOptions: {
+        module: ts.ModuleKind.CommonJS,
+        target: ts.ScriptTarget.ES2022,
+      },
+      fileName: filename,
+    }
+  );
   module._compile(output.outputText, filename);
 };
 const {
   publishedRelation,
 } = require("../app/budget-detail/published-relations.ts");
 const { summarizeProposals } = require("../app/visualization/summary.ts");
+
+test("total reduction remains queryable but is never added to ordinary financial totals", async () => {
+  const total = {
+    ...fixtures[0],
+    id: "total",
+    isTotalReduction: true,
+    reductionAmount: 48000000000,
+    freezeAmount: 0,
+    proposalTypes: ["reduce"],
+  };
+  const ordinary = {
+    ...fixtures[1],
+    reductionAmount: 1000,
+    freezeAmount: 20,
+    proposalTypes: ["reduce"],
+  };
+  const rows = await run("GetVisualizationProposals", { where: {} }, [
+    total,
+    ordinary,
+    { ...total, id: "draft-total", publishStatus: "draft" },
+  ]);
+  assert.deepEqual(
+    rows.proposals.map((p) => p.id),
+    ["total", ordinary.id]
+  );
+  assert.equal(rows.proposals[0].isTotalReduction, true);
+  assert.deepEqual(summarizeProposals(rows.proposals), {
+    reductionAmount: 1000,
+    freezeAmount: 20,
+    reductionCount: 1,
+    freezeCount: 1,
+    otherCount: 0,
+  });
+  assert.equal(
+    summarizeProposals([{ reductionAmount: 17 }]).reductionAmount,
+    17
+  );
+});
 
 test("visualization always excludes both child relationships and keeps their published parent", async () => {
   const dataset = [
@@ -269,4 +312,55 @@ test("to-one parent links fail closed for draft, null and missing statuses", () 
     { id: "5" },
   ])
     assert.equal(publishedRelation(relation), null);
+});
+
+test("all bubble transforms exclude total-reduction records from packed leaves", () => {
+  const {
+    transformToCirclePackData,
+    transformToGroupedByLegislatorData,
+    transformToCategorizedData,
+    transformToGroupedSessionData,
+  } = require("../app/visualization/helpers.ts");
+  const ordinary = {
+    id: "ordinary",
+    reductionAmount: 1000,
+    year: { year: 115 },
+    government: { name: "機關", category: "分類" },
+    proposers: [{ id: "1", name: "提案人" }],
+  };
+  const total = {
+    ...ordinary,
+    id: "total",
+    isTotalReduction: true,
+    reductionAmount: 48000000000,
+    proposers: [{ id: "2", name: "總額提案人" }],
+  };
+  const source = { proposals: [ordinary, total] };
+  for (const transform of [
+    transformToCirclePackData,
+    transformToGroupedByLegislatorData,
+    (data) => transformToCategorizedData(data, "amount"),
+  ]) {
+    assert.deepEqual(transform(source), transform({ proposals: [ordinary] }));
+  }
+  const sessions = transformToGroupedSessionData(source);
+  assert.deepEqual(sessions[0].totalReductions, [
+    { id: "total", amount: 48000000000 },
+  ]);
+  const nodes = [];
+  function visit(node) {
+    nodes.push(node);
+    (node.children || []).forEach(visit);
+  }
+  sessions.forEach(visit);
+  assert.ok(!nodes.some((node) => node.proposalId === "total"));
+  const {
+    getNodeStrokeStyle,
+  } = require("../app/visualization/node-style-strategy.ts");
+  assert.equal(
+    getNodeStrokeStyle({
+      data: { totalReductions: [{ id: "total", amount: 48000000000 }] },
+    }).stroke,
+    "#b45309"
+  );
 });
