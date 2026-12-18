@@ -81,9 +81,6 @@ export const GET_PROPOSAL_BY_ID_QUERY = graphql(`
       mergedParentProposals {
         id
         publishStatus
-        meetings(orderBy: [{ meetingDate: desc }]) {
-          meetingDate
-        }
         proposers {
           id
           name
@@ -152,9 +149,6 @@ export const GET_PROPOSAL_BY_ID_QUERY = graphql(`
       }
       mergedProposals(where: { publishStatus: { equals: "published" } }) {
         id
-        meetings(orderBy: [{ meetingDate: desc }]) {
-          meetingDate
-        }
         proposers {
           id
           name
