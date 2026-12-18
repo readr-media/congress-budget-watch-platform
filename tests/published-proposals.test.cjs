@@ -343,6 +343,10 @@ test("all bubble transforms exclude total-reduction records from packed leaves",
   ]) {
     assert.deepEqual(transform(source), transform({ proposals: [ordinary] }));
   }
+  const onlyTotal = transformToGroupedSessionData({ proposals: [total] });
+  assert.equal(onlyTotal.length, 1);
+  assert.equal(onlyTotal[0].children.length, 0);
+  assert.equal(onlyTotal[0].totalReductions[0].amount, 48000000000);
   const sessions = transformToGroupedSessionData(source);
   assert.deepEqual(sessions[0].totalReductions, [
     { id: "total", amount: 48000000000 },

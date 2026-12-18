@@ -377,7 +377,7 @@ export const transformToGroupedSessionData = (
   data: GetVisualizationProposalsQuery,
   mode: "amount" | "count" = "amount"
 ): NodeDatum[] => {
-  const proposals = extractProposals(data).filter(p => !p.isTotalReduction);
+  const proposals = extractProposals(data);
 
   if (proposals.length === 0) return [];
 
@@ -385,7 +385,7 @@ export const transformToGroupedSessionData = (
   const groupedData = mapValues(
     groupBy(proposals, (p) => p.year?.year ?? "未知年度"),
     (yearProposals) =>
-      groupBy(yearProposals, (p) => p.government?.category ?? "未知類別")
+      groupBy(yearProposals.filter(p => !p.isTotalReduction), (p) => p.government?.category ?? "未知類別")
   );
 
   // 第二步：轉換為 NodeDatum[]
@@ -496,7 +496,7 @@ export const transformToGroupedSessionData = (
       }
     });
 
-    if (categoryNodes.length === 0) {
+    if (categoryNodes.length === 0 && !proposals.some(p => p.isTotalReduction && String(p.year?.year) === String(year))) {
       return;
     }
 
