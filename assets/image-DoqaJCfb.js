@@ -1,4 +1,4 @@
-import{g as s}from"./gql-DnGxYSr7.js";import{j as d}from"./jsx-runtime-4GcFY1QQ.js";s(`
+import{g as s}from"./gql-6NmH-K7H.js";import{j as d}from"./jsx-runtime-4GcFY1QQ.js";s(`
   query GetBudgetsWithGovernment {
     budgets {
       id
@@ -67,6 +67,7 @@ import{g as s}from"./gql-DnGxYSr7.js";import{j as d}from"./jsx-runtime-4GcFY1QQ.
       result
       freezeAmount
       reductionAmount
+      isTotalReduction
       cost
       budgetImageUrl
       proposalTypes
@@ -115,6 +116,7 @@ import{g as s}from"./gql-DnGxYSr7.js";import{j as d}from"./jsx-runtime-4GcFY1QQ.
       result
       freezeAmount
       reductionAmount
+      isTotalReduction
       cost
       budgetImageUrls
       budgetImageUrl
@@ -262,6 +264,7 @@ import{g as s}from"./gql-DnGxYSr7.js";import{j as d}from"./jsx-runtime-4GcFY1QQ.
       result
       freezeAmount
       reductionAmount
+      isTotalReduction
       cost
       proposalTypes
       react_angry
@@ -347,6 +350,7 @@ import{g as s}from"./gql-DnGxYSr7.js";import{j as d}from"./jsx-runtime-4GcFY1QQ.
     id
     freezeAmount
     reductionAmount
+    isTotalReduction
     proposalTypes
     coSigners {
       id
