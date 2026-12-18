@@ -1,1 +1,0 @@
-import{i as s}from"./index-B7rVNOJm.js";import"./jsx-runtime-4GcFY1QQ.js";import"./gql-DnGxYSr7.js";import"./index-ucRXp7EH.js";import"./image-D_IaFi4I.js";import"./budget-detail-skeleton-D7pKviwt.js";import"./helpers-CYIqBrV5.js";import"./VoteButtons-5DqzT4fc.js";import"./proposal-budget-amount-zt3vQ73x.js";import"./mutation-C334PBMm.js";export{s as default};
