@@ -530,7 +530,10 @@ export const useCirclePackChart = ({
       } = {}
     ) => {
       const { x: targetX, y: targetY } = getRenderedCoords(target);
-      const targetView: [number, number, number] = [targetX, targetY, target.r * 2];
+      const frameScale = target === root && root.data.totalReductions?.length
+        ? width / Math.min(width, height)
+        : 1;
+      const targetView: [number, number, number] = [targetX, targetY, target.r * 2 * frameScale];
       const transform = viewToTransform(targetView);
       const shouldAnimate = animationsEnabled && duration !== undefined && duration > 0;
 
