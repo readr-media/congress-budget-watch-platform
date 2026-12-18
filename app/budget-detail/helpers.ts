@@ -291,7 +291,24 @@ export function meetingsToTimeline(
 type MergedProposalLike = {
   id: string;
   proposers?: Array<{ name?: string | null }> | null;
+  meetings?: Array<{ meetingDate?: string | null } | null> | null;
 } | null;
+
+function mergedProposalDate(proposal: MergedProposalLike): string {
+  // Match the detail query / timeline: newest dated meeting first. Do not rely
+  // on relation order, or on the viewer's local time zone for calendar dates.
+  const dates = (proposal?.meetings ?? [])
+    .map((meeting) => toDate(meeting?.meetingDate))
+    .filter((date): date is Date => date !== null)
+    .sort((a, b) => b.getTime() - a.getTime());
+  if (!dates[0]) return "";
+  return new Intl.DateTimeFormat("zh-TW", {
+    timeZone: "Asia/Taipei",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(dates[0]);
+}
 
 /**
  * 將 mergedProposals / mergedParentProposals 轉換為顯示格式
@@ -325,7 +342,7 @@ export function formatMergedProposals(
 
   return normalized.map(({ raw, isParent }, index) => ({
     id: raw?.id ?? `unknown-${index}`,
-    date: "2025/08/01", // TODO: 如果 API 有提供日期，使用實際日期
+    date: mergedProposalDate(raw),
     proposers:
       raw?.proposers
         ?.map((p) => p?.name)

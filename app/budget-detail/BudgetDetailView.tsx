@@ -224,7 +224,9 @@ const BudgetDetailView = ({
                                 </span>
                               </div>
                               <div>
-                                <p className="underline">{merged.date}</p>
+                                {merged.date && (
+                                  <p className="underline">{merged.date}</p>
+                                )}
                                 <p>{merged.proposers}</p>
                               </div>
                             </NavLink>
@@ -494,7 +496,7 @@ const BudgetDetailView = ({
                     to={`/budget/${merged.id}`}
                     className="timeline-end hover:text-brand-primary rounded-xl bg-transparent px-6 text-neutral-500"
                   >
-                    <p>{merged.date}</p>
+                    {merged.date && <p>{merged.date}</p>}
                     <p>{merged.proposers}</p>
                   </NavLink>
                 </li>
