@@ -128,6 +128,11 @@ const buildHierarchy = (
 
   // Sanitize data to ensure all values are valid
   const sanitizedData = sanitizeNodeData(data);
+  // A total-only view still needs a finite enclosing radius. This is a layout
+  // weight on the frame, never an ordinary proposal or a financial subtotal.
+  if (sanitizedData.totalReductions?.length && !sanitizedData.children?.length) {
+    sanitizedData.value = 1;
+  }
 
   return d3
     .pack<NodeDatum>()
