@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { NavLink } from "react-router";
 import Image from "~/components/image";
 import { VoteButtons } from "~/components/VoteButtons";
@@ -64,6 +65,33 @@ const BudgetDetailView = ({
   discussions,
   isPreview = false,
 }: BudgetDetailViewProps) => {
+  const renderMergedProposal = (
+    merged: MergedProposalInfo,
+    className: string,
+    marker?: ReactNode
+  ) => {
+    const isCurrent = merged.id === proposal.id;
+    const content = (
+      <>
+        {marker}
+        <p>{isCurrent ? "本案" : merged.proposers}</p>
+      </>
+    );
+    return isCurrent ? (
+      <div key={merged.id} className={className}>
+        {content}
+      </div>
+    ) : (
+      <NavLink
+        key={merged.id}
+        to={`/budget/${merged.id}`}
+        className={`hover:text-brand-primary ${className}`}
+      >
+        {content}
+      </NavLink>
+    );
+  };
+
   const renderResultStatus = (
     fallbackClassName: string,
     navLinkClassName: string,
@@ -204,12 +232,10 @@ const BudgetDetailView = ({
                       <p>{hasMerged ? "是" : "否"}</p>
                       {hasMerged && mergedProposalsData.length > 0 && (
                         <div className="grid-rows-auto grid grid-cols-3 gap-4.5">
-                          {mergedProposalsData.map((merged) => (
-                            <NavLink
-                              key={merged.id}
-                              to={`/budget/${merged.id}`}
-                              className="hover:text-brand-primary flex gap-x-2 text-neutral-500"
-                            >
+                          {mergedProposalsData.map((merged) =>
+                            renderMergedProposal(
+                              merged,
+                              "flex gap-x-2 text-neutral-500",
                               <div
                                 className={`mt-2 flex items-center justify-center rounded-full ${
                                   merged.isParent
@@ -223,11 +249,8 @@ const BudgetDetailView = ({
                                   主
                                 </span>
                               </div>
-                              <div>
-                                <p>{merged.proposers}</p>
-                              </div>
-                            </NavLink>
-                          ))}
+                            )
+                          )}
                         </div>
                       )}
                     </div>
@@ -489,12 +512,10 @@ const BudgetDetailView = ({
                       <div className="size-2 rounded-full bg-black" />
                     )}
                   </div>
-                  <NavLink
-                    to={`/budget/${merged.id}`}
-                    className="timeline-end hover:text-brand-primary rounded-xl bg-transparent px-6 text-neutral-500"
-                  >
-                    <p>{merged.proposers}</p>
-                  </NavLink>
+                  {renderMergedProposal(
+                    merged,
+                    "timeline-end rounded-xl bg-transparent px-6 text-neutral-500"
+                  )}
                 </li>
               ))}
             </ul>
