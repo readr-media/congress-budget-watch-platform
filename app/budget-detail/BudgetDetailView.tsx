@@ -235,19 +235,15 @@ const BudgetDetailView = ({
                           {mergedProposalsData.map((merged) =>
                             renderMergedProposal(
                               merged,
-                              "flex gap-x-2 text-neutral-500",
-                              <div
-                                className={`mt-2 flex items-center justify-center rounded-full ${
-                                  merged.isParent
-                                    ? "bg-brand-primary size-5 min-w-5"
-                                    : "size-2 bg-black"
-                                }`}
-                              >
-                                <span
-                                  className={`${merged.isParent ? "text-white" : "hidden"}`}
-                                >
-                                  主
-                                </span>
+                              "flex items-start gap-x-2 leading-5 text-neutral-500",
+                              <div className="flex size-5 shrink-0 items-center justify-center">
+                                {merged.isParent ? (
+                                  <span className="bg-brand-primary flex size-5 items-center justify-center rounded-full text-white">
+                                    主
+                                  </span>
+                                ) : (
+                                  <span className="size-2 rounded-full bg-black" />
+                                )}
                               </div>
                             )
                           )}
@@ -503,7 +499,7 @@ const BudgetDetailView = ({
             <ul className="timeline timeline-vertical timeline-compact mt-2 text-neutral-500">
               {mergedProposalsData.map((merged) => (
                 <li key={merged.id}>
-                  <div className="timeline-middle">
+                  <div className="timeline-middle flex size-5 items-center justify-center">
                     {merged.isParent ? (
                       <div className="bg-brand-primary flex size-5 items-center justify-center rounded-full text-xs text-white">
                         主
