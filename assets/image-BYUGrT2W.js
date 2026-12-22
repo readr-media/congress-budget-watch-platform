@@ -1,4 +1,4 @@
-import{g as s}from"./gql-D4VmUocT.js";import{j as d}from"./jsx-runtime-4GcFY1QQ.js";s(`
+import{g as s}from"./gql-BuOAID3S.js";import{j as d}from"./jsx-runtime-4GcFY1QQ.js";s(`
   query GetBudgetsWithGovernment {
     budgets {
       id
@@ -54,7 +54,7 @@ import{g as s}from"./gql-D4VmUocT.js";import{j as d}from"./jsx-runtime-4GcFY1QQ.
       }
     }
   }
-`),n={all:["people"],lists:()=>[...n.all,"list"],list:e=>[...n.lists(),{filters:e}]};s(`
+`),l={all:["people"],lists:()=>[...l.all,"list"],list:e=>[...l.lists(),{filters:e}]};s(`
   query GetProposalsOrderedByIdDesc {
     proposals(
       orderBy: [{ id: desc }]
@@ -230,7 +230,7 @@ import{g as s}from"./gql-D4VmUocT.js";import{j as d}from"./jsx-runtime-4GcFY1QQ.
       unfreezeProgress
     }
   }
-`),t={all:["proposals"],lists:()=>[...t.all,"list"],list:e=>[...t.lists(),{filters:e}],paginated:(e,a)=>[...t.lists(),"paginated",{where:e,year:a}],details:()=>[...t.all,"detail"],detail:e=>[...t.details(),e],years:()=>[...t.all,"years"]},S={all:["proposals"],lists:()=>[...t.all,"list"],list:e=>[...t.lists(),{filters:e}],paginated:(e,a,l,o,p)=>[...t.lists(),"paginated",{page:e,pageSize:a,sort:l,where:o,year:p}],details:()=>[...t.all,"detail"],detail:e=>[...t.details(),e],years:()=>[...t.all,"years"]},A=s(`
+`),t={all:["proposals"],lists:()=>[...t.all,"list"],list:e=>[...t.lists(),{filters:e}],paginated:(e,a)=>[...t.lists(),"paginated",{where:e,year:a}],details:()=>[...t.all,"detail"],detail:e=>[...t.details(),e],years:()=>[...t.all,"years"]},S={all:["proposals"],lists:()=>[...t.all,"list"],list:e=>[...t.lists(),{filters:e}],paginated:(e,a,n,o,p)=>[...t.lists(),"paginated",{page:e,pageSize:a,sort:n,where:o,year:p}],details:()=>[...t.all,"detail"],detail:e=>[...t.details(),e],years:()=>[...t.all,"years"]},A=s(`
   query GetPaginatedProposals(
     $skip: Int!
     $take: Int!
@@ -318,9 +318,14 @@ import{g as s}from"./gql-D4VmUocT.js";import{j as d}from"./jsx-runtime-4GcFY1QQ.
       year
     }
   }
-`),i={all:["budgetYear"],list:(e=0,a=1)=>[...i.all,"list",{skip:e,take:a}],latest:()=>[...i.all,"latest"],years:()=>[...i.all,"years"]},G=s(`
-  query GetVisualizationProposals($where: ProposalWhereInput!) {
+`),i={all:["budgetYear"],list:(e=0,a=1)=>[...i.all,"list",{skip:e,take:a}],latest:()=>[...i.all,"latest"],years:()=>[...i.all,"years"]},$=s(`
+  query GetVisualizationProposals(
+    $where: ProposalWhereInput!
+    $take: Int = 100
+  ) {
     proposals(
+      take: $take
+      orderBy: [{ id: asc }]
       where: {
         AND: [
           $where
@@ -332,6 +337,7 @@ import{g as s}from"./gql-D4VmUocT.js";import{j as d}from"./jsx-runtime-4GcFY1QQ.
         ]
       }
     ) {
+      id
       ...VisualizationProposalWithContext
     }
   }
@@ -366,4 +372,4 @@ import{g as s}from"./gql-D4VmUocT.js";import{j as d}from"./jsx-runtime-4GcFY1QQ.
       }
     }
   }
-`),u="/congress-budget-watch-platform/".replace(/\/$/,""),m=`${u}/`,I=500,c=/^([a-z][a-z\d+\-.]*:)?\/\//i,$=({src:e,...a})=>{const o=c.test(e)?e:`${m}${e.startsWith("/")?e.slice(1):e}`;return d.jsx("img",{src:o,...a})};export{h as G,$ as I,m as S,E as U,P as a,T as b,i as c,G as d,t as e,R as f,r as g,A as h,I as i,b as j,S as k,_ as l,n as p};
+`),u="/congress-budget-watch-platform/".replace(/\/$/,""),m=`${u}/`,I=500,c=/^([a-z][a-z\d+\-.]*:)?\/\//i,G=({src:e,...a})=>{const o=c.test(e)?e:`${m}${e.startsWith("/")?e.slice(1):e}`;return d.jsx("img",{src:o,...a})};export{h as G,G as I,m as S,E as U,P as a,T as b,i as c,$ as d,R as e,A as f,r as g,I as h,b as i,t as j,S as k,_ as l,l as p};
