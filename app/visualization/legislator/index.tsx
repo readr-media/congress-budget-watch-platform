@@ -1,3 +1,5 @@
+import { GQL_ENDPOINTS } from "~/constants/endpoints";
+import { requestVisualizationProposals } from "../visualization-request";
 import { useMemo, useState, useCallback } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -9,10 +11,9 @@ import SummaryPanel, {
 } from "../components/SummaryPanel";
 import {
   GET_VISUALIZATION_PROPOSALS_QUERY,
-  proposalQueryKeys,
 } from "~/queries";
 import { execute } from "~/graphql/execute";
-import { OrderDirection, type ProposalWhereInput } from "~/graphql/graphql";
+import type { GetVisualizationProposalsQuery, ProposalWhereInput } from "~/graphql/graphql";
 import {
   transformToGroupedSessionData,
   formatAmountWithUnit,
@@ -314,13 +315,16 @@ const VisualizationLegislator = () => {
     isLoading,
     isError,
   } = useQuery({
-    queryKey: proposalQueryKeys.list({ whereFilter }),
-    queryFn: () =>
-      execute(GET_VISUALIZATION_PROPOSALS_QUERY, {
-        skip: 0,
-        orderBy: [{ id: OrderDirection.Desc }],
-        where: whereFilter,
-      }),
+    queryKey: ["visualization-proposals", "legislator", whereFilter],
+    queryFn: ({ signal }) =>
+      requestVisualizationProposals<NonNullable<GetVisualizationProposalsQuery["proposals"]>[number]>(
+        GQL_ENDPOINTS,
+        GET_VISUALIZATION_PROPOSALS_QUERY.toString(),
+        whereFilter,
+        signal
+      ),
+    retry: 1,
+    staleTime: 60_000,
   });
   // 轉換資料供 SessionChart 使用
   const sessionData = useMemo(() => {

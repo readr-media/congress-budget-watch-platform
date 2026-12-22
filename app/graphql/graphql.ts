@@ -2642,11 +2642,12 @@ export type Update_Proposal_ReactsMutation = { __typename?: 'Mutation', updatePr
 
 export type GetVisualizationProposalsQueryVariables = Exact<{
   where: ProposalWhereInput;
+  take?: InputMaybe<Scalars['Int']['input']>;
 }>;
 
 
 export type GetVisualizationProposalsQuery = { __typename?: 'Query', proposals?: Array<(
-    { __typename?: 'Proposal' }
+    { __typename?: 'Proposal', id: string }
     & { ' $fragmentRefs'?: { 'VisualizationProposalWithContextFragment': VisualizationProposalWithContextFragment } }
   )> | null };
 
@@ -3101,10 +3102,13 @@ export const Update_Proposal_ReactsDocument = new TypedDocumentString(`
 }
     `) as unknown as TypedDocumentString<Update_Proposal_ReactsMutation, Update_Proposal_ReactsMutationVariables>;
 export const GetVisualizationProposalsDocument = new TypedDocumentString(`
-    query GetVisualizationProposals($where: ProposalWhereInput!) {
+    query GetVisualizationProposals($where: ProposalWhereInput!, $take: Int = 100) {
   proposals(
+    take: $take
+    orderBy: [{id: asc}]
     where: {AND: [$where, {publishStatus: {equals: "published"}, mergedParentProposals: null, historicalParentProposals: null}]}
   ) {
+    id
     ...VisualizationProposalWithContext
   }
 }

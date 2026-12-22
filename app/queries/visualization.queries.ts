@@ -1,8 +1,13 @@
 import { graphql } from "~/graphql";
 
 export const GET_VISUALIZATION_PROPOSALS_QUERY = graphql(`
-  query GetVisualizationProposals($where: ProposalWhereInput!) {
+  query GetVisualizationProposals(
+    $where: ProposalWhereInput!
+    $take: Int = 100
+  ) {
     proposals(
+      take: $take
+      orderBy: [{ id: asc }]
       where: {
         AND: [
           $where
@@ -14,6 +19,7 @@ export const GET_VISUALIZATION_PROPOSALS_QUERY = graphql(`
         ]
       }
     ) {
+      id
       ...VisualizationProposalWithContext
     }
   }

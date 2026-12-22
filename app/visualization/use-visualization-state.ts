@@ -1,13 +1,14 @@
 import { useSearchParams } from "react-router";
+import { GQL_ENDPOINTS } from "~/constants/endpoints";
+import { requestVisualizationProposals } from "./visualization-request";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useMediaQuery } from "usehooks-ts";
 import { execute } from "~/graphql/execute";
 import {
   GET_VISUALIZATION_PROPOSALS_QUERY,
   GET_BUDGET_YEARS_LIST_QUERY,
   budgetYearQueryKeys,
-  proposalQueryKeys,
 } from "~/queries";
 import {
   VisualizationProposalBaseFragmentDoc,
@@ -101,15 +102,16 @@ const useVisualizationState = (): UseVisualizationStateResult => {
   }, [selectedYear.value]);
 
   const { data, isLoading, isError } = useQuery({
-    queryKey: proposalQueryKeys.paginated(
-      whereFilter(),
-      parseInt(selectedYear.value, 10)
-    ),
-    queryFn: () =>
-      execute(GET_VISUALIZATION_PROPOSALS_QUERY, {
-        where: whereFilter(),
-      }),
-    placeholderData: keepPreviousData,
+    queryKey: ["visualization-proposals", whereFilter()],
+    queryFn: ({ signal }) =>
+      requestVisualizationProposals<NonNullable<GetVisualizationProposalsQuery["proposals"]>[number]>(
+        GQL_ENDPOINTS,
+        GET_VISUALIZATION_PROPOSALS_QUERY.toString(),
+        whereFilter(),
+        signal
+      ),
+    retry: 1,
+    staleTime: 60_000,
   });
 
   const handleTabChange = useCallback(

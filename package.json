@@ -17,7 +17,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint . --fix",
-    "lint:check": "eslint ."
+    "lint:check": "eslint .",
+    "test:visualization": "node --test tests/visualization-request.test.cjs"
   },
   "dependencies": {
     "@graphql-typed-document-node/core": "^3.2.0",
