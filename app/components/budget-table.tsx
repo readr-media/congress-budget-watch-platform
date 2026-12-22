@@ -16,6 +16,8 @@ export type BudgetTableData = {
   id: string;
   sequence: number;
   department: string;
+  departmentId?: string | null;
+  departmentCategory?: string | null;
   date: string;
   stage: string;
   proposer: string;
@@ -40,6 +42,7 @@ type BudgetTableProps = {
   data: BudgetTableData[];
   className?: string;
   isDesktop?: boolean;
+  onDepartmentSelect?: (id: string, category: string | null) => void;
 };
 
 const DesktopTableHeader = () => {
@@ -48,7 +51,8 @@ const DesktopTableHeader = () => {
 
   return (
     <div
-      className={`grid-rows-auto grid ${DESKTOP_GRID_COLS} bg-gray-100 font-bold`}
+      data-budget-table-header
+      className={`grid-rows-auto sticky top-0 z-20 grid ${DESKTOP_GRID_COLS} bg-gray-100 font-bold`}
     >
       <div className={headerCellClasses}>編號</div>
       <div className={headerCellClasses}>部會</div>
@@ -108,8 +112,8 @@ const ProposalContent = ({ content }: { content: string; itemId: string }) => (
             </button>
           </Dialog.Trigger>
           <Dialog.Portal>
-            <Dialog.Overlay className="fixed inset-0 bg-black/40" />
-            <Dialog.Content className="fixed top-1/2 left-1/2 max-h-[80vh] w-[90vw] max-w-[720px] -translate-x-1/2 -translate-y-1/2 overflow-auto rounded-md bg-white p-4 shadow-lg">
+            <Dialog.Overlay className="fixed inset-0 z-40 bg-black/40" />
+            <Dialog.Content className="fixed top-1/2 left-1/2 z-50 max-h-[80vh] w-[90vw] max-w-[720px] -translate-x-1/2 -translate-y-1/2 overflow-auto rounded-md bg-white p-4 shadow-lg">
               <VisuallyHidden.Root>
                 <Dialog.Title>提案內容</Dialog.Title>
               </VisuallyHidden.Root>
@@ -131,7 +135,32 @@ const ProposalContent = ({ content }: { content: string; itemId: string }) => (
   </div>
 );
 
-const BudgetTableRow = ({ item }: { item: BudgetTableData }) => {
+const DepartmentName = ({
+  item,
+  onDepartmentSelect,
+}: { item: BudgetTableData } & Pick<BudgetTableProps, "onDepartmentSelect">) =>
+  item.departmentId && onDepartmentSelect ? (
+    <button
+      type="button"
+      className="hover:text-brand-primary cursor-pointer text-left underline decoration-dotted underline-offset-4"
+      aria-label={`依${item.department}篩選`}
+      onClick={() =>
+        onDepartmentSelect(item.departmentId!, item.departmentCategory ?? null)
+      }
+    >
+      {item.department}
+    </button>
+  ) : (
+    <span>{item.department}</span>
+  );
+
+const BudgetTableRow = ({
+  item,
+  onDepartmentSelect,
+}: { item: BudgetTableData } & Pick<
+  BudgetTableProps,
+  "onDepartmentSelect"
+>) => {
   const liveCounts = useProposalVoteCounts(item.id);
   const displayReacts = liveCounts
     ? (liveCounts.react_good ?? 0) +
@@ -161,7 +190,9 @@ const BudgetTableRow = ({ item }: { item: BudgetTableData }) => {
           [查看單頁]
         </NavLink>
       </div>
-      <TableRow label="部會">{item.department}</TableRow>
+      <TableRow label="部會">
+        <DepartmentName item={item} onDepartmentSelect={onDepartmentSelect} />
+      </TableRow>
       <TableRow label="審議日期（階段）">{`${item.date} (${item.stage})`}</TableRow>
       <TableRow label="提案人（連署）">
         {item.proposer.split(" ").map((name, index, arr) => (
@@ -232,7 +263,13 @@ const BudgetTableRow = ({ item }: { item: BudgetTableData }) => {
   );
 };
 
-const DesktopTableRow = ({ item }: { item: BudgetTableData }) => {
+const DesktopTableRow = ({
+  item,
+  onDepartmentSelect,
+}: { item: BudgetTableData } & Pick<
+  BudgetTableProps,
+  "onDepartmentSelect"
+>) => {
   const liveCounts = useProposalVoteCounts(item.id);
   const itemCountsFromFields =
     (item.react_good ?? 0) +
@@ -277,7 +314,7 @@ const DesktopTableRow = ({ item }: { item: BudgetTableData }) => {
         </NavLink>
       </div>
       <div className="flex items-start justify-center pt-3 text-sm">
-        {item.department}
+        <DepartmentName item={item} onDepartmentSelect={onDepartmentSelect} />
       </div>
       <div className="flex flex-col items-start justify-start pt-3 text-sm">
         <div>{item.date}</div>
@@ -317,8 +354,8 @@ const DesktopTableRow = ({ item }: { item: BudgetTableData }) => {
               </button>
             </Dialog.Trigger>
             <Dialog.Portal>
-              <Dialog.Overlay className="fixed inset-0 bg-black/40" />
-              <Dialog.Content className="fixed top-1/2 left-1/2 max-h-[80vh] w-[90vw] max-w-[720px] -translate-x-1/2 -translate-y-1/2 overflow-auto rounded-md bg-white p-4 shadow-lg">
+              <Dialog.Overlay className="fixed inset-0 z-40 bg-black/40" />
+              <Dialog.Content className="fixed top-1/2 left-1/2 z-50 max-h-[80vh] w-[90vw] max-w-[720px] -translate-x-1/2 -translate-y-1/2 overflow-auto rounded-md bg-white p-4 shadow-lg">
                 <div className="leading-relaxed whitespace-pre-wrap">
                   {item.proposalContent}
                 </div>
@@ -359,37 +396,51 @@ const DesktopTableRow = ({ item }: { item: BudgetTableData }) => {
   );
 };
 
-const BudgetTable = ({ data, isDesktop, className = "" }: BudgetTableProps) => {
+const BudgetTable = ({
+  data,
+  isDesktop,
+  onDepartmentSelect,
+  className = "",
+}: BudgetTableProps) => {
   if (isDesktop)
     return (
-      <div className={`${className} space-y-10 md:pb-10`}>
-        {data.map((item) => (
-          <div
-            key={item.id}
-            data-total-reduction={item.isTotalReduction || undefined}
-            className={
-              item.isTotalReduction
-                ? "bg-amber-50 ring-2 ring-amber-400"
-                : undefined
-            }
-          >
-            {item.isTotalReduction && (
-              <p className="bg-amber-200 px-4 py-2 font-bold text-amber-950">
-                總刪減案｜整體總額，不與各案重複加總
-              </p>
-            )}
-            <DesktopTableHeader />
-            <div className={`grid ${DESKTOP_GRID_COLS}`}>
-              <DesktopTableRow item={item} />
+      <div className={`${className} md:pb-10`}>
+        {data.length > 0 && <DesktopTableHeader />}
+        <div className="space-y-10">
+          {data.map((item) => (
+            <div
+              key={item.id}
+              data-total-reduction={item.isTotalReduction || undefined}
+              className={
+                item.isTotalReduction
+                  ? "bg-amber-50 ring-2 ring-amber-400"
+                  : undefined
+              }
+            >
+              {item.isTotalReduction && (
+                <p className="bg-amber-200 px-4 py-2 font-bold text-amber-950">
+                  總刪減案｜整體總額，不與各案重複加總
+                </p>
+              )}
+              <div className={`grid ${DESKTOP_GRID_COLS}`}>
+                <DesktopTableRow
+                  item={item}
+                  onDepartmentSelect={onDepartmentSelect}
+                />
+              </div>
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
     );
   return (
     <div className={`flex flex-col ${className}`}>
       {data.map((item) => (
-        <BudgetTableRow key={item.id} item={item} />
+        <BudgetTableRow
+          key={item.id}
+          item={item}
+          onDepartmentSelect={onDepartmentSelect}
+        />
       ))}
     </div>
   );

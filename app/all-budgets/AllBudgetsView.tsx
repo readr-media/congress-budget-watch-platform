@@ -58,6 +58,7 @@ export type AllBudgetsViewProps = {
   selectedSort: string;
   onSortChange: (value: string) => void;
   tableData: BudgetTableData[];
+  onDepartmentSelect: (id: string, category: string | null) => void;
   isDesktop: boolean;
   isPlaceholderData: boolean;
 };
@@ -74,6 +75,7 @@ const AllBudgetsView = ({
   selectedSort,
   onSortChange,
   tableData,
+  onDepartmentSelect,
   isDesktop,
   isPlaceholderData,
 }: AllBudgetsViewProps) => {
@@ -235,9 +237,11 @@ const AllBudgetsView = ({
       )}
 
       <div className="h-0.5 w-full bg-black md:hidden" />
-      <Suspense fallback={<BudgetsSelectorFallback />}>
-        <BudgetsSelector selectedYear={selectedYearOption?.value ?? null} />
-      </Suspense>
+      <div id="budget-filters" className="scroll-mt-4">
+        <Suspense fallback={<BudgetsSelectorFallback />}>
+          <BudgetsSelector selectedYear={selectedYearOption?.value ?? null} />
+        </Suspense>
+      </div>
       <div className="h-0.5 w-full bg-black md:hidden" />
 
       <Suspense fallback={<PaginationFallback className="mt-4" />}>
@@ -249,7 +253,12 @@ const AllBudgetsView = ({
       </Suspense>
 
       <Suspense fallback={<TableFallback isDesktop={isDesktop} />}>
-        <BudgetTable isDesktop={isDesktop} data={tableData} className="mt-4" />
+        <BudgetTable
+          isDesktop={isDesktop}
+          data={tableData}
+          onDepartmentSelect={onDepartmentSelect}
+          className="mt-4"
+        />
       </Suspense>
 
       <Suspense fallback={<PaginationFallback className="mt-4 mb-8" />}>

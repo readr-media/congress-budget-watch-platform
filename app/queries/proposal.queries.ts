@@ -277,6 +277,7 @@ export const GET_PAGINATED_PROPOSALS_QUERY = graphql(`
       government {
         id
         name
+        category
       }
       budget {
         id

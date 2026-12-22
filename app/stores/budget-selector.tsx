@@ -26,6 +26,7 @@ type BudgetSelectorState = {
 };
 
 type BudgetSelectorActions = {
+  selectDepartment: (id: string, category: string | null) => void;
   setSearchedValue: (value: string) => void;
   setSelectedValue: (value: string) => void;
   toggleVisible: () => void;
@@ -81,6 +82,17 @@ export const createBudgetSelectStore = (
     immer((set) => ({
       state: initialState,
       actions: {
+        selectDepartment: (id, category) =>
+          set((draft) => {
+            draft.state.selectedValue = "by-department";
+            draft.state.visible = true;
+            draft.state.departmentFilter = {
+              category: category?.trim() || "未分類",
+              departmentId: id,
+            };
+            draft.state.peopleFilter.personId = null;
+            draft.state.searchedValue = "";
+          }),
         setSelectedValue: (value: string) =>
           set((draft) => {
             draft.state.selectedValue = value;

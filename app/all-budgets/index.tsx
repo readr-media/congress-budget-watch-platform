@@ -10,7 +10,7 @@ import {
   proposalQueryKeysWithOrderAndSkip,
 } from "~/queries";
 import content from "./page-content";
-import {
+import budgetSelectorStore, {
   useSelectedSort,
   useSetSelectedSort,
   useDepartmentId,
@@ -527,6 +527,17 @@ export const AllBudgets = () => {
     return data.proposals.map(proposalToBudgetTableData);
   }, [data?.proposals]);
 
+  const handleDepartmentSelect = useCallback(
+    (id: string, category: string | null) => {
+      budgetSelectorStore.getState().actions.selectDepartment(id, category);
+      setPage(1);
+      document
+        .getElementById("budget-filters")
+        ?.scrollIntoView({ block: "start", behavior: "smooth" });
+    },
+    [setPage]
+  );
+
   const pageTitle = resolvedYear
     ? `${resolvedYear} 年中央政府總預算`
     : content.title;
@@ -547,6 +558,7 @@ export const AllBudgets = () => {
       selectedSort={selectedSort}
       onSortChange={setSelectedSort}
       tableData={tableData}
+      onDepartmentSelect={handleDepartmentSelect}
       isDesktop={isDesktop}
       isPlaceholderData={Boolean(isPlaceholderData)}
     />

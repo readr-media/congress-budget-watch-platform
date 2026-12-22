@@ -143,7 +143,7 @@ const ByDepartmentSelector = ({
     const uniqueCategories = Array.from(
       new Set(
         governments
-          .map((g) => g.category)
+          .map((g) => g.category?.trim() || "未分類")
           .filter((c): c is string => c != null && c !== "")
       )
     ).sort();
@@ -161,7 +161,9 @@ const ByDepartmentSelector = ({
     }
 
     const filtered = governments
-      .filter((g) => g.category === departmentFilter.category)
+      .filter(
+        (g) => (g.category?.trim() || "未分類") === departmentFilter.category
+      )
       .map((g) => ({
         value: g.id,
         label: g.name || "未命名機關",
